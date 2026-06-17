@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="display: none;">
+  <!-- GRAVESTONE PATHS LIBRARY
+       A cute, custom zero-trust tombstone mascot for CryptKeep.
+       viewBox 0 0 1024 1024.
+  -->
+
+  <!-- Main Body (Headstone shape + locked keyhole engraving) -->
+  <path id="mascot-body-path" fill-rule="evenodd" d="
+    M 280 850 
+    L 280 420 
+    C 280 280, 400 200, 512 200 
+    C 624 200, 744 280, 744 420 
+    L 744 850 
+    Z 
+    M 512 625 
+    m -20 0 
+    a 20 20 0 1 1 40 0 
+    a 20 20 0 1 1 -40 0 
+    M 502 642 
+    L 522 642 
+    L 532 685 
+    L 492 685 
+    Z" 
+  />
+
+  <!-- Left Eye -->
+  <path id="mascot-eye-left-path" d="
+    M 430 500 
+    m -30 0 
+    a 30 45 0 1 1 60 0 
+    a 30 45 0 1 1 -60 0 
+    z" 
+  />
+
+  <!-- Right Eye -->
+  <path id="mascot-eye-right-path" d="
+    M 600 500 
+    m -30 0 
+    a 30 45 0 1 1 60 0 
+    a 30 45 0 1 1 -60 0 
+    z" 
+  />
+
+  <!-- Headstone Background Silhouette -->
+  <path id="mascot-background" d="
+    M 280 850 
+    L 280 420 
+    C 280 280, 400 200, 512 200 
+    C 624 200, 744 280, 744 420 
+    L 744 850 
+    Z" 
+  />
+</svg>
