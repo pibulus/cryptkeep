@@ -11,7 +11,8 @@ const UPLOAD_DIR = path.resolve("./data/uploads");
 const MAX_BYTES = Number(process.env.CRYPTKEEP_MAX_BYTES || 250 * 1024 * 1024); // 250 MB default
 const TTL_DAYS = Number(process.env.CRYPTKEEP_TTL_DAYS || 14); // auto-expire ("gone forever")
 const TTL_MS = TTL_DAYS * 24 * 60 * 60 * 1000;
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
@@ -55,7 +56,10 @@ export async function POST({ request }) {
   // Reject oversized uploads early when the client declares a length.
   const declared = Number(request.headers.get("content-length") || 0);
   if (declared && declared > MAX_BYTES + 1024 * 1024) {
-    return error(413, `File too large (max ${Math.round(MAX_BYTES / 1024 / 1024)} MB)`);
+    return error(
+      413,
+      `File too large (max ${Math.round(MAX_BYTES / 1024 / 1024)} MB)`,
+    );
   }
 
   const formData = await request.formData();
@@ -64,7 +68,10 @@ export async function POST({ request }) {
     return error(400, "No file uploaded");
   }
   if (file.size > MAX_BYTES) {
-    return error(413, `File too large (max ${Math.round(MAX_BYTES / 1024 / 1024)} MB)`);
+    return error(
+      413,
+      `File too large (max ${Math.round(MAX_BYTES / 1024 / 1024)} MB)`,
+    );
   }
 
   const id = crypto.randomUUID();
@@ -77,7 +84,12 @@ export async function POST({ request }) {
     const now = Date.now();
     await fsp.writeFile(
       metaPath(id),
-      JSON.stringify({ id, size: file.size, createdAt: now, expiresAt: now + TTL_MS }),
+      JSON.stringify({
+        id,
+        size: file.size,
+        createdAt: now,
+        expiresAt: now + TTL_MS,
+      }),
     );
     return json({ id, expiresAt: now + TTL_MS, ttlDays: TTL_DAYS });
   } catch (err) {

@@ -1,15 +1,17 @@
 <script>
   import { onMount } from "svelte";
-  import { Mascot, DisplayMascot } from "$lib/components/mascot";
+  import { Mascot } from "$lib/components/mascot";
   import PageLayout from "$lib/components/layout/PageLayout.svelte";
   import AnimatedTitle from "$lib/components/AnimatedTitle.svelte";
   import FooterComponent from "$lib/components/FooterComponent.svelte";
+  import IntroModal from "$lib/components/IntroModal.svelte";
+  import AboutModal from "$lib/components/AboutModal.svelte";
+  import OptionsModal from "$lib/components/OptionsModal.svelte";
   import {
     encryptFile,
     decryptFile
   } from "$lib/services/encryptionService.js";
-  import { theme, applyTheme } from "$lib";
-  import { THEME_LIST } from "$lib/constants.js";
+  import { theme } from "$lib";
 
   let mascot;
   let dragOver = false;
@@ -185,7 +187,7 @@
 </script>
 
 <svelte:head>
-  <title>cryptkeep — zero-trust local vault</title>
+  <title>cryptkeep — encrypt anything, zero-knowledge</title>
 </svelte:head>
 
 <PageLayout>
@@ -300,19 +302,6 @@
       </p>
     {/if}
 
-    <!-- Theme switcher -->
-    <div class="themes" role="group" aria-label="Theme">
-      {#each THEME_LIST as t}
-        <button
-          class="theme-dot theme-{t.id}"
-          class:on={$theme === t.id}
-          title={t.label}
-          aria-label={t.label}
-          aria-pressed={$theme === t.id}
-          on:click={() => applyTheme(t.id)}
-        ></button>
-      {/each}
-    </div>
   </div>
 
   <svelte:fragment slot="footer-buttons">
@@ -324,208 +313,16 @@
 </PageLayout>
 
 <!-- ===================================================================
-     MODALS SECTION
+     MODALS — shared Modal shell, gothic-brutalist content
      =================================================================== -->
-
-<!-- 1. INTRO ONBOARDING MODAL -->
-{#if showIntro}
-  <dialog class="modal" open>
-    <div class="modal-box bg-[#ffffa8] border-4 border-black shadow-[6px_6px_0px_0px_#000] relative">
-      <button type="button" class="absolute top-4 right-4 h-9 w-9 border-2 border-black rounded-full bg-red-400 font-black text-black hover:bg-red-500 flex items-center justify-center" on:click={closeIntro}>✕</button>
-      
-      <div class="space-y-4">
-        <h1 class="text-3xl font-black leading-tight tracking-tight text-black text-center">
-          cryptkeep is tight. <br /> locked up out of sight.
-        </h1>
-
-        <div class="space-y-3 mt-4 text-sm font-bold text-gray-800">
-          <p class="leading-relaxed bg-white/70 p-3 rounded-xl border-2 border-black">
-            🎯 <strong>Zero-Knowledge</strong> — Files are encrypted client-side using AES-GCM-256 before upload. We never see your password.
-          </p>
-          <p class="leading-relaxed bg-white/70 p-3 rounded-xl border-2 border-black">
-            🔑 <strong>Memorable Keys</strong> — Generates human-friendly, readable word passphrases. Easy to copy, impossible to brute-force.
-          </p>
-          <p class="leading-relaxed bg-white/70 p-3 rounded-xl border-2 border-black">
-            ⚠️ <strong>No Recovery</strong> — If you lose the passphrase, your file is gone forever. No backdoors, no password resets.
-          </p>
-        </div>
-
-        <p class="py-2 text-center text-base font-extrabold text-purple-700 animate-pulse text-wrap">
-          Hard encrypted on the way up, transparently decrypted on the way down.
-        </p>
-
-        <button
-          type="button"
-          class="w-full border-4 border-black bg-purple-400 hover:bg-purple-500 py-3 text-lg font-black text-black rounded-xl shadow-[3px_3px_0px_0px_#000]"
-          on:click={closeIntro}
-        >
-          let's lock
-        </button>
-      </div>
-    </div>
-    <div class="modal-backdrop" on:click={closeIntro}></div>
-  </dialog>
-{/if}
-
-<!-- 2. ABOUT MODAL -->
-{#if showAbout}
-  <dialog class="modal" open>
-    <div class="modal-box bg-[#fdf2f8] border-4 border-black shadow-[6px_6px_0px_0px_#000] relative">
-      <button type="button" class="absolute top-4 right-4 h-9 w-9 border-2 border-black rounded-full bg-red-400 font-black text-black hover:bg-red-500 flex items-center justify-center" on:click={() => (showAbout = false)}>✕</button>
-      
-      <div class="space-y-4">
-        <h3 class="text-2xl font-black text-black">About cryptkeep</h3>
-        
-        <div class="rounded-xl border-2 border-black bg-white p-4">
-          <p class="text-sm font-medium leading-relaxed text-gray-700">
-            cryptkeep is a zero-knowledge temporary file locker. It provides client-side file encryption so you can upload confidential files to your server without exposing them to the host. Decryption is handled on-the-fly inside the browser.
-          </p>
-        </div>
-
-        <div class="space-y-2">
-          <h4 class="text-sm font-black text-black">Why use this?</h4>
-          <ul class="space-y-1.5 text-xs font-bold text-gray-700">
-            <li class="flex items-center gap-2">
-              <span class="text-purple-600">✦</span> Standard cloud storage hosts can inspect your raw files.
-            </li>
-            <li class="flex items-center gap-2">
-              <span class="text-purple-600">✦</span> By encrypting before upload, you protect your data from host breaches.
-            </li>
-            <li class="flex items-center gap-2">
-              <span class="text-purple-600">✦</span> Storing key components inside the URL hash (<span class="font-mono">#</span>) ensures they never cross the network.
-            </li>
-          </ul>
-        </div>
-
-        <div class="border-l-4 border-purple-400 py-1 pl-4 italic text-sm font-extrabold text-gray-600">
-          "Your keys, your bytes, your business."
-        </div>
-
-        <div class="flex items-end justify-between pt-2">
-          <div>
-            <p class="text-[10px] font-bold text-gray-500">Made with ☕ in Melbourne</p>
-          </div>
-          <div class="flex items-center gap-1.5 text-[10px] font-extrabold text-gray-600">
-            <span>❤️</span>
-            <a href="https://github.com/pibulus" target="_blank" rel="noopener noreferrer" class="hover:text-pink-600 underline">
-              Pablo / Pibulus
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="modal-backdrop" on:click={() => (showAbout = false)}></div>
-  </dialog>
-{/if}
-
-<!-- 3. OPTIONS MODAL -->
-{#if showOptions}
-  <dialog class="modal" open>
-    <div class="modal-box bg-[#fbf7ff] border-4 border-black shadow-[6px_6px_0px_0px_#000] relative">
-      <button type="button" class="absolute top-4 right-4 h-9 w-9 border-2 border-black rounded-full bg-red-400 font-black text-black hover:bg-red-500 flex items-center justify-center" on:click={() => (showOptions = false)}>✕</button>
-      
-      <div class="space-y-4">
-        <h3 class="text-2xl font-black text-black">cryptkeep Options</h3>
-        
-        <div class="space-y-4 mt-2">
-          <div class="flex flex-col gap-2 rounded-xl border-2 border-black bg-white p-4">
-            <span class="text-xs font-black uppercase text-gray-500">Passphrase Complexity</span>
-            
-            <label class="flex items-center gap-3 cursor-pointer mt-1">
-              <input 
-                type="radio" 
-                name="words" 
-                checked={wordCount === 4} 
-                on:change={() => setWordCount(4)}
-                class="w-5 h-5 text-purple-600 accent-purple-600 border-2 border-black" 
-              />
-              <div>
-                <span class="font-black text-sm block">4 Words (Recommended)</span>
-                <span class="text-xs font-semibold text-gray-500">Fast to type/remember. Excellent security for standard uploads.</span>
-              </div>
-            </label>
-
-            <div class="border-t border-gray-200 my-1"></div>
-
-            <label class="flex items-center gap-3 cursor-pointer">
-              <input 
-                type="radio" 
-                name="words" 
-                checked={wordCount === 6} 
-                on:change={() => setWordCount(6)}
-                class="w-5 h-5 text-purple-600 accent-purple-600 border-2 border-black" 
-              />
-              <div>
-                <span class="font-black text-sm block">6 Words</span>
-                <span class="text-xs font-semibold text-gray-500">Enhanced complexity. Recommended for sensitive credentials and text logs.</span>
-              </div>
-            </label>
-
-            <div class="border-t border-gray-200 my-1"></div>
-
-            <label class="flex items-center gap-3 cursor-pointer">
-              <input 
-                type="radio" 
-                name="words" 
-                checked={wordCount === 8} 
-                on:change={() => setWordCount(8)}
-                class="w-5 h-5 text-purple-600 accent-purple-600 border-2 border-black" 
-              />
-              <div>
-                <span class="font-black text-sm block text-red-600">8 Words (Paranoid)</span>
-                <span class="text-xs font-semibold text-gray-500">Extreme military-grade entropy. Long passphrase, virtually uncrackable.</span>
-              </div>
-            </label>
-          </div>
-
-          <div class="flex flex-col gap-2 rounded-xl border-2 border-black bg-white p-4">
-            <span class="text-xs font-black uppercase text-gray-500">App Theme</span>
-            <div class="grid grid-cols-4 gap-2 mt-1" role="group" aria-label="Theme">
-              {#each THEME_LIST as themeOpt, index}
-                <button
-                  type="button"
-                  class="relative flex flex-col items-center justify-center p-2 rounded-xl border-2 border-black transition-all shadow-[2px_2px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_0px_#000] hover:bg-gray-50 { $theme === themeOpt.id ? 'bg-purple-50 border-purple-500' : 'bg-[#fffdf5]' }"
-                  on:click={() => applyTheme(themeOpt.id)}
-                  title={themeOpt.label}
-                  aria-label="Choose {themeOpt.label} theme"
-                  aria-pressed={$theme === themeOpt.id}
-                >
-                  <div class="relative h-10 w-10 flex items-center justify-center">
-                    <div class="preview-mascot-wrapper">
-                      <DisplayMascot
-                        theme={themeOpt.id}
-                        character="gravestone"
-                        size="36px"
-                        seed={index * 1000 + 12345}
-                        disableJsAnimation={true}
-                      />
-                    </div>
-                  </div>
-                  <span class="text-[10px] font-black mt-1 text-black leading-none">{themeOpt.label}</span>
-                  
-                  {#if $theme === themeOpt.id}
-                    <div class="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-purple-400 border border-black text-[9px] font-black text-black" aria-hidden="true">
-                      ✓
-                    </div>
-                  {/if}
-                </button>
-              {/each}
-            </div>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          class="w-full mt-2 border-4 border-black bg-emerald-400 hover:bg-emerald-500 py-3 text-base font-black text-black rounded-xl shadow-[3px_3px_0px_0px_#000]"
-          on:click={() => (showOptions = false)}
-        >
-          Save Options
-        </button>
-      </div>
-    </div>
-    <div class="modal-backdrop" on:click={() => (showOptions = false)}></div>
-  </dialog>
-{/if}
+<IntroModal open={showIntro} on:close={closeIntro} />
+<AboutModal open={showAbout} on:close={() => (showAbout = false)} />
+<OptionsModal
+  open={showOptions}
+  {wordCount}
+  on:setWordCount={(e) => setWordCount(e.detail)}
+  on:close={() => (showOptions = false)}
+/>
 
 <style>
   .mascot-slot {
@@ -642,40 +439,5 @@
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
-  }
-
-  .themes {
-    display: flex;
-    gap: 0.6rem;
-    margin-top: 0.5rem;
-  }
-  .theme-dot {
-    width: 24px;
-    height: 24px;
-    border-radius: 999px;
-    border: 3px solid rgba(0, 0, 0, 0.12);
-    cursor: pointer;
-    transition:
-      transform 0.12s ease,
-      border-color 0.12s ease;
-  }
-  .theme-dot:hover {
-    transform: scale(1.12);
-  }
-  .theme-dot.on {
-    border-color: rgba(0, 0, 0, 0.55);
-    transform: scale(1.12);
-  }
-  .theme-gothic {
-    background: linear-gradient(135deg, #7c3aed, #db2777);
-  }
-  .theme-moss {
-    background: linear-gradient(135deg, #15803d, #4d7c0f);
-  }
-  .theme-crypt {
-    background: linear-gradient(135deg, #27272a, #eab308);
-  }
-  .theme-cyberpunk {
-    background: linear-gradient(135deg, #e11d48, #f59e0b);
   }
 </style>

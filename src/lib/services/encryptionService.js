@@ -10,25 +10,95 @@
 // - Keys remain in-browser (stored only in the URL hash, never sent to the server).
 
 const ADJECTIVES = [
-  "neon", "funky", "silent", "sneaky", "cosmic", "retro", "atomic", "chunky",
-  "dapper", "spry", "loopy", "vibrant", "fuzzy", "gloomy", "slick", "brave",
-  "wild", "gentle", "frosty", "golden", "jolly", "nimble", "clever", "candid"
+  "neon",
+  "funky",
+  "silent",
+  "sneaky",
+  "cosmic",
+  "retro",
+  "atomic",
+  "chunky",
+  "dapper",
+  "spry",
+  "loopy",
+  "vibrant",
+  "fuzzy",
+  "gloomy",
+  "slick",
+  "brave",
+  "wild",
+  "gentle",
+  "frosty",
+  "golden",
+  "jolly",
+  "nimble",
+  "clever",
+  "candid",
 ];
 
 const NOUNS = [
-  "ghost", "panda", "vault", "castle", "shield", "rocket", "pirate", "badger",
-  "wizard", "cypher", "matrix", "arcade", "planet", "laser", "beacon", "anchor",
-  "compass", "bridge", "goblin", "cypher", "tome", "mirror", "fossil", "comet"
+  "ghost",
+  "panda",
+  "vault",
+  "castle",
+  "shield",
+  "rocket",
+  "pirate",
+  "badger",
+  "wizard",
+  "cypher",
+  "matrix",
+  "arcade",
+  "planet",
+  "laser",
+  "beacon",
+  "anchor",
+  "compass",
+  "bridge",
+  "goblin",
+  "cypher",
+  "tome",
+  "mirror",
+  "fossil",
+  "comet",
 ];
 
 const VERBS = [
-  "locks", "hides", "saves", "guards", "keeps", "holds", "seals", "cloaks",
-  "masks", "shields", "defends", "wraps", "binds", "blocks", "saves", "bolts"
+  "locks",
+  "hides",
+  "saves",
+  "guards",
+  "keeps",
+  "holds",
+  "seals",
+  "cloaks",
+  "masks",
+  "shields",
+  "defends",
+  "wraps",
+  "binds",
+  "blocks",
+  "saves",
+  "bolts",
 ];
 
 const SECRETS = [
-  "keys", "files", "secrets", "vaults", "data", "tokens", "codes", "notes",
-  "memory", "pixels", "sound", "glyphs", "bytes", "bits", "logs", "scripts"
+  "keys",
+  "files",
+  "secrets",
+  "vaults",
+  "data",
+  "tokens",
+  "codes",
+  "notes",
+  "memory",
+  "pixels",
+  "sound",
+  "glyphs",
+  "bytes",
+  "bits",
+  "logs",
+  "scripts",
 ];
 
 function getRandomElement(arr) {
@@ -62,7 +132,7 @@ async function deriveKey(passphrase, salt) {
     enc.encode(passphrase),
     "PBKDF2",
     false,
-    ["deriveKey"]
+    ["deriveKey"],
   );
 
   return window.crypto.subtle.deriveKey(
@@ -75,7 +145,7 @@ async function deriveKey(passphrase, salt) {
     baseKey,
     { name: "AES-GCM", length: 256 },
     false,
-    ["encrypt", "decrypt"]
+    ["encrypt", "decrypt"],
   );
 }
 
@@ -83,9 +153,13 @@ async function deriveKey(passphrase, salt) {
  * Encrypts a File client-side.
  * Returns: { encryptedBlob, passphrase }
  */
-export async function encryptFile(file, wordCount = 4, customPassphrase = null) {
+export async function encryptFile(
+  file,
+  wordCount = 4,
+  customPassphrase = null,
+) {
   const passphrase = customPassphrase || generatePassphrase(wordCount);
-  
+
   // Generate random Salt (16 bytes) and IV (12 bytes)
   const salt = window.crypto.getRandomValues(new Uint8Array(16));
   const iv = window.crypto.getRandomValues(new Uint8Array(12));
@@ -99,11 +173,11 @@ export async function encryptFile(file, wordCount = 4, customPassphrase = null) 
   // Package metadata: encrypt the original filename and mime-type
   const metadata = JSON.stringify({
     name: file.name,
-    type: file.type || "application/octet-stream"
+    type: file.type || "application/octet-stream",
   });
   const enc = new TextEncoder();
   const metadataBytes = enc.encode(metadata);
-  
+
   // Prep metadata length (4 bytes) + metadata + file bytes
   const metaLen = new Uint8Array(4);
   new DataView(metaLen.buffer).setUint32(0, metadataBytes.length);
@@ -120,20 +194,24 @@ export async function encryptFile(file, wordCount = 4, customPassphrase = null) 
       iv: iv,
     },
     key,
-    payload
+    payload,
   );
 
   // Output format: SALT (16b) + IV (12b) + CIPHERTEXT
-  const combined = new Uint8Array(salt.length + iv.length + ciphertext.byteLength);
+  const combined = new Uint8Array(
+    salt.length + iv.length + ciphertext.byteLength,
+  );
   combined.set(salt, 0);
   combined.set(iv, salt.length);
   combined.set(new Uint8Array(ciphertext), salt.length + iv.length);
 
-  const encryptedBlob = new Blob([combined], { type: "application/octet-stream" });
+  const encryptedBlob = new Blob([combined], {
+    type: "application/octet-stream",
+  });
 
   return {
     encryptedBlob,
-    passphrase
+    passphrase,
   };
 }
 
@@ -162,13 +240,13 @@ export async function decryptFile(arrayBuffer, passphrase) {
       iv: iv,
     },
     key,
-    ciphertext
+    ciphertext,
   );
 
   // Extract metadata length, metadata, and file bytes
   const decView = new DataView(decryptedBuffer);
   const metaLen = decView.getUint32(0);
-  
+
   const dec = new TextDecoder();
   const metadataBytes = new Uint8Array(decryptedBuffer, 4, metaLen);
   const metadata = JSON.parse(dec.decode(metadataBytes));
@@ -179,6 +257,6 @@ export async function decryptFile(arrayBuffer, passphrase) {
   return {
     fileBlob,
     name: metadata.name,
-    type: metadata.type
+    type: metadata.type,
   };
 }

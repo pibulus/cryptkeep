@@ -4,6 +4,7 @@ Living candidate list. North star: **encrypt in your browser, share a link, the 
 never touches the server. Lose it and it's gone forever.**
 
 ## ✅ v1 (built, not deployed yet)
+
 - AES-GCM-256 + PBKDF2 (100k), per-file salt+IV, all client-side
 - Memorable word passphrases; key lives only in the URL hash (zero-knowledge)
 - Storage hardened: stream-to-disk, 250MB cap, 14-day auto-expiry (+ "gone forever" UI)
@@ -11,6 +12,7 @@ never touches the server. Lose it and it's gone forever.**
 - 4 gothic themes, gravestone mascot, shell parity, supporter stub
 
 ## 🎯 v2 candidates
+
 - **Deploy to cryptkeep.app** (Porkbun → Cloudflare → Pi)
 - **Icons** from the gravestone mascot
 - **Rewire storage to the Pi chunked-upload pattern** (`dropzone.py` style) for big/
@@ -23,8 +25,10 @@ never touches the server. Lose it and it's gone forever.**
 - Real checkout (shared family supporter system)
 
 ## ✋ Not doing
+
 Holding plaintext server-side, accounts, "recover my lost key" (there's no backdoor —
 that's the promise).
 
 ---
+
 _Part of the drag-into-mascot family — see `apps/_ideas/`._
