@@ -1,7 +1,7 @@
 <script>
-  export let title = "DrShrink — drop a file, get a smaller one";
+  export let title = "cryptkeep — zero-trust local vault";
   export let description =
-    "Drop a file in, get a smaller one out. DrShrink compresses images and files the 80/20 way — no settings, no fuss.";
+    "Encrypt a file in your browser with AES-256 and a memorable passphrase. Zero-knowledge.";
   export let footerYear = new Date().getFullYear();
 </script>
 
