@@ -488,6 +488,7 @@
                     <div class="preview-mascot-wrapper">
                       <DisplayMascot
                         theme={themeOpt.id}
+                        character="gravestone"
                         size="36px"
                         seed={index * 1000 + 12345}
                         disableJsAnimation={true}
