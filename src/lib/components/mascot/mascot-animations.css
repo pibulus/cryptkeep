@@ -538,12 +538,19 @@
 	animation-play-state: paused !important;
 }
 
-/* Character outline stroke adjustments for toiletroll/gravestone */
-.mascot-svg.character-toiletroll .mascot-outline-path,
-.mascot-svg.character-gravestone .mascot-outline-path {
+/* Character outline stroke adjustments for toiletroll */
+.mascot-svg.character-toiletroll .mascot-outline-path {
 	fill: none !important;
 	stroke: #000000 !important;
 	stroke-width: 24px !important;
 	stroke-linecap: round !important;
 	stroke-linejoin: round !important;
+}
+
+/* Gravestone's body line-work is FILLED (potrace-style), not a single
+   stroked path. Render it as solid black fill over the gradient, and let the
+   crack/flower children keep their own inline stroke/fill. */
+.mascot-svg.character-gravestone .mascot-outline-path {
+	fill: #1a1730 !important;
+	stroke: none !important;
 }

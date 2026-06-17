@@ -1,63 +1,96 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="display: none;">
   <!-- GRAVESTONE PATHS LIBRARY
-       A cute, custom zero-trust tombstone mascot for CryptKeep.
+       A cute rounded headstone mascot for CryptKeep.
        viewBox 0 0 1024 1024.
+
+       The body line-work is authored as FILLED shapes (potrace-style): the
+       chunky outline is an even-odd ring (outer arch minus inner arch), and the
+       thin bevel, two forked cracks, and the little flower are part of the same
+       black line-work group. Because this renders as fill (not stroke), the
+       CSS that forces `.mascot-outline-path { fill:none; stroke }` for
+       toiletroll is overridden for gravestone back to `fill:#000; stroke:none`
+       in mascot-animations.css (see the
+       `.mascot-svg.character-gravestone .mascot-outline-path` rule).
+       Crack/flower strokes carry their own inline stroke so they survive the
+       group's fill; the flower center keeps an inline peach fill.
   -->
 
-  <!-- Main Body (Headstone shape + locked keyhole engraving) -->
-  <path id="mascot-body-path" fill-rule="evenodd" d="
-    M 280 850 
-    L 280 420 
-    C 280 280, 400 200, 512 200 
-    C 624 200, 744 280, 744 420 
-    L 744 850 
-    Z 
-    M 512 625 
-    m -35 0 
-    a 35 35 0 1 1 70 0 
-    a 35 35 0 1 1 -70 0 
-    M 492 642 
-    L 532 642 
-    L 552 700 
-    L 472 700 
-    Z" 
-  />
+  <!-- Main Body line-work: outline ring + bevel + cracks + flower -->
+  <g id="mascot-body-path">
+    <!-- chunky outline: outer arch minus inner arch (even-odd) + arch bevel sliver -->
+    <path fill-rule="evenodd" d="
+      M 210 882
+      C 198 882 190 874 190 862
+      L 190 392
+      C 190 250 296 150 396 132
+      C 432 125 472 122 512 122
+      C 678 122 802 250 802 392
+      L 802 862
+      C 802 874 794 882 782 882
+      Z
+      M 232 836
+      L 232 392
+      C 232 268 332 170 512 170
+      C 692 170 760 268 760 392
+      L 760 836
+      Z
+      M 268 396
+      C 274 320 304 256 356 214
+      L 364 222
+      C 314 264 286 326 280 398
+      Z" />
+
+    <!-- ENGRAVINGS: cracks + flower are tinted INTO the stone (semi-transparent
+         deep-navy), not solid black like the outline. Each carries its own inline
+         stroke/fill so it keeps the tint despite the body <use fill="#000">. -->
+
+    <!-- crack, top-right: thick organic lightning fork descending from the rim -->
+    <path fill="none" stroke="#1a1730" stroke-opacity="0.30" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"
+      d="M 700 188 L 668 240 L 694 270 L 654 306 L 676 344 L 650 384
+         M 668 240 L 628 248
+         M 654 306 L 624 320" />
+
+    <!-- crack, lower-left: forked seam with two offshoots -->
+    <path fill="none" stroke="#1a1730" stroke-opacity="0.30" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"
+      d="M 240 622 L 282 590 L 300 632 L 344 606 L 372 642
+         M 300 632 L 312 684
+         M 282 590 L 256 568" />
+
+    <!-- engraved daisy, bottom-right: stem + 2 leaves + 5 petals + center -->
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path fill="none" stroke="#1a1730" stroke-opacity="0.30" stroke-width="12"
+        d="M 662 812 L 662 716" />
+      <path fill="#1a1730" fill-opacity="0.26"
+        d="M 662 770 C 632 752 606 760 596 784 C 626 792 650 786 662 770 Z" />
+      <path fill="#1a1730" fill-opacity="0.26"
+        d="M 662 740 C 692 722 718 730 728 754 C 698 762 674 756 662 740 Z" />
+      <g fill="#1a1730" fill-opacity="0.28">
+        <circle cx="662" cy="640" r="30" />
+        <circle cx="616" cy="672" r="30" />
+        <circle cx="708" cy="672" r="30" />
+        <circle cx="632" cy="722" r="30" />
+        <circle cx="692" cy="722" r="30" />
+      </g>
+      <circle cx="662" cy="680" r="18" fill="#fcd9a8" fill-opacity="0.85" />
+    </g>
+  </g>
 
   <!-- Left Eye -->
-  <path id="mascot-eye-left-path" d="
-    M 430 500 
-    m -30 0 
-    a 30 45 0 1 1 60 0 
-    a 30 45 0 1 1 -60 0 
-    z" 
-  />
+  <ellipse id="mascot-eye-left-path" cx="438" cy="430" rx="44" ry="56" />
 
   <!-- Right Eye -->
-  <path id="mascot-eye-right-path" d="
-    M 600 500 
-    m -30 0 
-    a 30 45 0 1 1 60 0 
-    a 30 45 0 1 1 -60 0 
-    z" 
-  />
+  <ellipse id="mascot-eye-right-path" cx="598" cy="430" rx="44" ry="56" />
 
-  <!-- Headstone Background Silhouette -->
-  <path id="mascot-background" fill-rule="evenodd" d="
-    M 280 850 
-    L 280 420 
-    C 280 280, 400 200, 512 200 
-    C 624 200, 744 280, 744 420 
-    L 744 850 
-    Z
-    M 512 625 
-    m -35 0 
-    a 35 35 0 1 1 70 0 
-    a 35 35 0 1 1 -70 0 
-    M 492 642 
-    L 532 642 
-    L 552 700 
-    L 472 700 
-    Z" 
-  />
+  <!-- Headstone Background Silhouette (gradient fills this) -->
+  <path id="mascot-background" d="
+    M 210 882
+    C 198 882 190 874 190 862
+    L 190 392
+    C 190 250 296 150 396 132
+    C 432 125 472 122 512 122
+    C 678 122 802 250 802 392
+    L 802 862
+    C 802 874 794 882 782 882
+    Z" />
 </svg>
