@@ -1,0 +1,13 @@
+{
+  "name": "cryptkeep",
+  "short_name": "cryptkeep",
+  "description": "Encrypt a file in your browser with AES-256 and a memorable passphrase. Zero-knowledge.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf5ff",
+  "theme_color": "#faf5ff",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -282,6 +282,7 @@
           id="file-input"
           type="file"
           class="sr-only"
+          aria-label="Choose a file to encrypt"
           on:change={onPick}
         />
         {#if busy}
