@@ -1,48 +1,48 @@
-/* DrShrink theme variables — 4 themes via html[data-theme] */
+/* cryptkeep theme variables — 4 themes via html[data-theme] */
 
 :root {
-  /* defaults = vibrant */
-  --ds-bg: #f3e8ff;
-  --ds-bg-2: #fce7f3;
+  /* defaults = gothic */
+  --ds-bg: #faf5ff;
+  --ds-bg-2: #f3e8ff;
   --ds-ink: #2a2233;
-  --ds-primary-color: #9333ea;
-  --ds-primary-color-rgb: 147, 51, 234;
-  --ds-accent-color: #c026d3;
-  --ds-footer-surface-rgb: 255, 255, 255;
+  --ds-primary-color: #7c3aed;
+  --ds-primary-color-rgb: 124, 58, 237;
+  --ds-accent-color: #db2777;
+  --ds-footer-surface-rgb: 250, 245, 255;
 }
 
-html[data-theme="vibrant"] {
-  --ds-bg: #f3e8ff;
-  --ds-bg-2: #fce7f3;
-  --ds-primary-color: #9333ea;
-  --ds-primary-color-rgb: 147, 51, 234;
-  --ds-accent-color: #c026d3;
-  --ds-footer-surface-rgb: 255, 255, 255;
+html[data-theme="gothic"] {
+  --ds-bg: #faf5ff;
+  --ds-bg-2: #f3e8ff;
+  --ds-primary-color: #7c3aed;
+  --ds-primary-color-rgb: 124, 58, 237;
+  --ds-accent-color: #db2777;
+  --ds-footer-surface-rgb: 250, 245, 255;
 }
 
-html[data-theme="warm"] {
-  --ds-bg: #fff3e9;
-  --ds-bg-2: #ffe0cc;
-  --ds-primary-color: #ff7a45;
-  --ds-primary-color-rgb: 255, 122, 69;
-  --ds-accent-color: #ff5a3c;
-  --ds-footer-surface-rgb: 255, 248, 240;
+html[data-theme="moss"] {
+  --ds-bg: #f4fbf7;
+  --ds-bg-2: #e2f4eb;
+  --ds-primary-color: #15803d;
+  --ds-primary-color-rgb: 21, 128, 61;
+  --ds-accent-color: #4d7c0f;
+  --ds-footer-surface-rgb: 244, 251, 247;
 }
 
-html[data-theme="cool"] {
-  --ds-bg: #e7faf6;
-  --ds-bg-2: #cdeef0;
-  --ds-primary-color: #0fb5c9;
-  --ds-primary-color-rgb: 15, 181, 201;
-  --ds-accent-color: #14b8a6;
-  --ds-footer-surface-rgb: 240, 253, 250;
-}
-
-html[data-theme="minimal"] {
+html[data-theme="crypt"] {
   --ds-bg: #f4f4f5;
-  --ds-bg-2: #e6e6e9;
-  --ds-primary-color: #52525b;
-  --ds-primary-color-rgb: 82, 82, 91;
-  --ds-accent-color: #71717a;
-  --ds-footer-surface-rgb: 250, 250, 250;
+  --ds-bg-2: #e4e4e7;
+  --ds-primary-color: #27272a;
+  --ds-primary-color-rgb: 39, 39, 42;
+  --ds-accent-color: #eab308;
+  --ds-footer-surface-rgb: 244, 244, 245;
+}
+
+html[data-theme="cyberpunk"] {
+  --ds-bg: #fff1f2;
+  --ds-bg-2: #ffe4e6;
+  --ds-primary-color: #e11d48;
+  --ds-primary-color-rgb: 225, 29, 72;
+  --ds-accent-color: #f59e0b;
+  --ds-footer-surface-rgb: 255, 241, 242;
 }

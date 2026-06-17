@@ -1,21 +1,21 @@
-// DrShrink constants
+// cryptkeep constants
 
 export const THEMES = {
-  VIBRANT: "vibrant", // purple→pink (default, the brain's colors)
-  WARM: "warm", // sunset orange
-  COOL: "cool", // mint/aqua
-  MINIMAL: "minimal", // greyscale, calm
+  GOTHIC: "gothic",       // default, twilight purple/magenta
+  MOSS: "moss",           // overgrown cemetery green/moss
+  CRYPT: "crypt",         // concrete slate gray/warning gold
+  CYBERPUNK: "cyberpunk", // neon warning rose/amber
 };
 
 export const THEME_LIST = [
-  { id: THEMES.VIBRANT, label: "Vibrant" },
-  { id: THEMES.WARM, label: "Warm" },
-  { id: THEMES.COOL, label: "Cool" },
-  { id: THEMES.MINIMAL, label: "Minimal" },
+  { id: THEMES.GOTHIC, label: "Gothic" },
+  { id: THEMES.MOSS, label: "Moss" },
+  { id: THEMES.CRYPT, label: "Crypt" },
+  { id: THEMES.CYBERPUNK, label: "Cyberpunk" },
 ];
 
-export const DEFAULT_THEME = THEMES.VIBRANT;
+export const DEFAULT_THEME = THEMES.GOTHIC;
 
 export const STORAGE_KEYS = {
-  THEME: "drshrink-theme",
+  THEME: "cryptkeep-theme",
 };
