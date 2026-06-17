@@ -21,6 +21,7 @@
   let secureLink = "";
   let passphrase = "";
   let fileId = "";
+  let ttlDays = null;
   let isRetrieving = false;
   let copied = false;
 
@@ -92,7 +93,8 @@
 
       const data = await response.json();
       fileId = data.id;
-      
+      ttlDays = data.ttlDays || null;
+
       // Build link with key in hash (never sent to server!)
       secureLink = `${window.location.origin}/#id=${fileId}&key=${passphrase}`;
       copied = false;
@@ -223,7 +225,10 @@
         Upload another file
       </button>
     {:else if secureLink}
-      <AnimatedTitle title="secured!" subtitle="Your file is locked and uploaded. The decryption key is embedded in the hash link below." />
+      <AnimatedTitle
+        title="secured!"
+        subtitle={`Your file is locked and uploaded. The key lives only in the link below — lose it and it's gone forever.${ttlDays ? ` Auto-deletes in ${ttlDays} days.` : ""}`}
+      />
       
       <div class="w-full space-y-4">
         <!-- Passphrase & Link box -->
