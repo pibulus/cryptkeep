@@ -51,9 +51,13 @@
   let originalBytes = null;
   let keyConfirmed = false;
   let verifying = false;
-  let verified = null; // null | true | false
+  let verified = null;
   let fileName = "";
   let fileSizeFmt = "";
+  let encryptedSizeFmt = "";
+  let ciphertextPreview = "";
+  let verifiedByteCount = 0;
+  let verifiedTotalBytes = 0;
 
   function formatBytes(bytes) {
     if (bytes === 0) return "0 B";
@@ -130,11 +134,13 @@
       const { encryptedBlob, passphrase: key } = await encryptFile(file, wordCount);
       passphrase = key;
 
-      // 3. Compute SHA-256 fingerprint of the encrypted blob
+      // 3. Compute SHA-256 fingerprint + capture ciphertext preview
       flowPhase = FLOW.FINGERPRINT;
       const encBuf = await encryptedBlob.arrayBuffer();
       const hashBuffer = await crypto.subtle.digest("SHA-256", encBuf);
       fingerprint = bytesToHex(new Uint8Array(hashBuffer));
+      encryptedSizeFmt = formatBytes(encBuf.byteLength);
+      ciphertextPreview = bytesToHex(new Uint8Array(encBuf.slice(0, 8)));
 
       // 4. Upload encrypted blob
       flowPhase = FLOW.UPLOADING;
@@ -203,11 +209,18 @@
 
       // Compare byte-for-byte with the original
       const decryptedBuf = new Uint8Array(await fileBlob.arrayBuffer());
+      verifiedTotalBytes = originalBytes.length;
 
       if (decryptedBuf.length !== originalBytes.length) {
         verified = false;
+        verifiedByteCount = 0;
       } else {
-        verified = decryptedBuf.every((b, i) => b === originalBytes[i]);
+        let matches = 0;
+        for (let i = 0; i < originalBytes.length; i++) {
+          if (decryptedBuf[i] === originalBytes[i]) matches++;
+        }
+        verifiedByteCount = matches;
+        verified = matches === originalBytes.length;
       }
 
       mascot?.react(verified ? 8 : 3);
@@ -395,15 +408,19 @@
             <span class="receipt-value">PBKDF2 · 100k rounds</span>
           </div>
           <div class="receipt-cell">
-            <span class="receipt-label">Original file</span>
-            <span class="receipt-value">{fileName} ({fileSizeFmt})</span>
+            <span class="receipt-label">Original ({fileSizeFmt})</span>
+            <span class="receipt-value">{fileName}</span>
           </div>
-          {#if ttlDays}
           <div class="receipt-cell">
-            <span class="receipt-label">Auto-deletes</span>
-            <span class="receipt-value">In {ttlDays} days</span>
+            <span class="receipt-label">Encrypted ({encryptedSizeFmt})</span>
+            <span class="receipt-value">Locked on disk</span>
           </div>
-          {/if}
+        </div>
+
+        <div class="ciphertext-badge">
+          <span class="receipt-label">What the server stored</span>
+          <code class="ciphertext-hex">{ciphertextPreview}…</code>
+          <p class="ciphertext-note">Random bytes. Mathematically useless without the key. Even the server operator can't read your file.</p>
         </div>
 
         <div class="fingerprint-box">
@@ -433,7 +450,7 @@
         </div>
 
         <p class="warning-text">
-          The passphrase is never stored on the server. Lose the link or key, and your file stays in the ground.
+          The passphrase is never stored on the server. Lose the link or key, and your file stays in the ground.{ttlDays ? ` Auto-deletes in ${ttlDays} days.` : ""}
         </p>
 
         <div class="qr-section">
@@ -459,13 +476,20 @@
             <p class="verify-hint">Fetches the blob back and decrypts it locally. Nothing exposed to the server.</p>
           {:else if verified}
             <div class="verify-pass">
-              ✓ Verified — your file decrypts perfectly
+              ✓ Verified — {verifiedByteCount.toLocaleString()} of {verifiedTotalBytes.toLocaleString()} bytes matched perfectly
             </div>
           {:else}
             <div class="verify-fail">
               ✗ Verification failed — the decrypted data didn't match. Your passphrase may have changed or the file was corrupted.
             </div>
           {/if}
+        </div>
+
+        <div class="source-badge">
+          <span>Open source.</span>
+          <a href="https://github.com/pibulus/cryptkeep" target="_blank" rel="noopener noreferrer" class="source-link">
+            Read the code yourself →
+          </a>
         </div>
       </div>
 
@@ -550,10 +574,11 @@
           {/each}
         </div>
 
-        {#if fingerprint}
+        {#if ciphertextPreview}
           <div class="fp-preview">
-            <span class="fp-preview-label">Fingerprint</span>
-            <code class="fp-preview-hex">{fingerprint.slice(0, 16)}…</code>
+            <span class="fp-preview-label">The server receives only this</span>
+            <code class="fp-preview-hex">{ciphertextPreview}…</code>
+            <span class="fp-preview-note">Random bytes. Useless without the key.</span>
           </div>
         {/if}
       </div>
@@ -768,6 +793,12 @@
     border-radius: 8px;
     word-break: break-all;
   }
+  .fp-preview-note {
+    font-size: 0.6rem;
+    font-weight: 600;
+    color: #6b7280;
+    margin-top: 0.2rem;
+  }
 
   /* ── Key Ceremony ── */
   .ceremony-card {
@@ -926,6 +957,59 @@
     margin-top: 0.35rem;
     line-height: 1.4;
   }
+
+  /* ── Ciphertext preview ── */
+  .ciphertext-badge {
+    background: #1f2937;
+    border: 2px solid #000;
+    border-radius: 12px;
+    padding: 0.65rem;
+    margin-bottom: 0.75rem;
+  }
+  .ciphertext-badge .receipt-label {
+    color: #9ca3af;
+  }
+  .ciphertext-hex {
+    font-family: "SF Mono", "Fira Code", monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #34d399;
+    background: #111827;
+    border: 1px solid #374151;
+    border-radius: 8px;
+    padding: 0.4rem 0.5rem;
+    display: block;
+    margin-top: 0.25rem;
+    word-break: break-all;
+    user-select: all;
+  }
+  .ciphertext-note {
+    font-size: 0.6rem;
+    font-weight: 600;
+    color: #6b7280;
+    margin-top: 0.35rem;
+    line-height: 1.4;
+  }
+
+  /* ── Open-source badge ── */
+  .source-badge {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 2px dashed rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #6b7280;
+  }
+  .source-link {
+    color: #7c3aed;
+    text-decoration: underline;
+    font-weight: 800;
+  }
+  .source-link:hover { color: #a855f7; }
   .passphrase-display {
     display: flex;
     align-items: center;
