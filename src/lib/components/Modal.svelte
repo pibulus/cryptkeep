@@ -8,16 +8,32 @@
   const dispatch = createEventDispatcher();
   let box;
   let previousFocus;
+  let closing = false;
+
+  const prefersReducedMotion = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
   $: if (open) {
+    closing = false;
     trapFocus();
   } else if (previousFocus) {
     previousFocus.focus?.();
     previousFocus = null;
   }
 
+  // Play the close-out animation, THEN tell the parent to unmount.
   function close() {
-    dispatch("close");
+    if (closing) return;
+    if (prefersReducedMotion()) {
+      dispatch("close");
+      return;
+    }
+    closing = true;
+    setTimeout(() => {
+      closing = false;
+      dispatch("close");
+    }, 200);
   }
 
   function trapFocus() {
@@ -62,10 +78,17 @@
 <svelte:window on:keydown={open ? onKeydown : undefined} />
 
 {#if open}
-  <div class="overlay" role="presentation" on:click={close} on:keydown={() => {}}>
+  <div
+    class="overlay"
+    class:closing
+    role="presentation"
+    on:click={close}
+    on:keydown={() => {}}
+  >
     <div
       bind:this={box}
       class="box"
+      class:closing
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -90,9 +113,12 @@
     align-items: center;
     justify-content: center;
     padding: 1rem;
-    background: rgba(8, 4, 14, 0.55);
-    backdrop-filter: blur(3px);
+    background: rgba(8, 4, 14, 0.45);
+    backdrop-filter: blur(2px);
     animation: fade 0.18s ease-out;
+  }
+  .overlay.closing {
+    animation: fadeOut 0.2s ease-in forwards;
   }
   .box {
     position: relative;
@@ -101,11 +127,14 @@
     max-height: 88vh;
     overflow-y: auto;
     border: 4px solid #000;
-    border-radius: 20px;
+    border-radius: 24px;
     background: var(--surface, #fbf7ff);
     box-shadow: 6px 6px 0 0 #000;
     padding: 1.6rem 1.4rem 1.35rem;
     animation: fadeUp 0.32s cubic-bezier(0.19, 1, 0.22, 1);
+  }
+  .box.closing {
+    animation: fadeDown 0.2s ease-in forwards;
   }
   .x {
     position: absolute;
@@ -114,33 +143,116 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.75rem;
+    height: 2.75rem;
     border: 2px solid #000;
     border-radius: 999px;
     background: #f87171;
     font-weight: 900;
     color: #000;
     line-height: 1;
-    transition: background 0.15s ease;
+    transition:
+      background 0.15s ease,
+      transform 0.15s ease;
   }
   .x:hover {
     background: #ef4444;
+    transform: scale(1.08);
+  }
+  .x:active {
+    transform: scale(0.94);
+  }
+  .x:focus-visible {
+    outline: 3px solid #a855f7;
+    outline-offset: 2px;
   }
   .body {
     color: #1f2937;
   }
 
   @keyframes fade {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes fadeOut {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
   }
   @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
+  @keyframes fadeDown {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  /* ── Mobile bottom-sheet: full-width docked, rounded-top ── */
+  @media (max-width: 639px) {
+    .overlay {
+      align-items: flex-end;
+      padding: 0;
+    }
+    .box {
+      max-width: 100%;
+      max-height: 92vh;
+      border-radius: 24px 24px 0 0;
+      border-bottom-width: 0;
+      box-shadow: 0 -6px 0 0 #000;
+      padding-bottom: calc(1.35rem + env(safe-area-inset-bottom));
+      animation: sheetUp 0.34s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+    .box.closing {
+      animation: sheetDown 0.22s ease-in forwards;
+    }
+  }
+  @keyframes sheetUp {
+    from {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes sheetDown {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .overlay,
-    .box { animation: none; }
+    .overlay.closing,
+    .box,
+    .box.closing {
+      animation: none;
+    }
   }
 </style>

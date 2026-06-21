@@ -1,11 +1,19 @@
 <script>
   import Modal from "./Modal.svelte";
+  import DisplayMascot from "./mascot/DisplayMascot.svelte";
   export let open = false;
 </script>
 
 <Modal {open} title="About cryptkeep" surface="#fdf2f8" on:close>
   <div class="space-y-4">
-    <h3 class="text-2xl font-black text-black">About cryptkeep</h3>
+    <div class="flex items-center gap-3">
+      <div
+        class="flex h-11 w-11 flex-none items-center justify-center rounded-full border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000]"
+      >
+        <DisplayMascot size="30px" character="gravestone" seed={28} />
+      </div>
+      <h3 class="text-2xl font-black text-black">About cryptkeep</h3>
+    </div>
 
     <div class="rounded-xl border-2 border-black bg-white p-4">
       <p class="text-sm font-medium leading-relaxed text-gray-700">
@@ -39,17 +47,34 @@
       "Your keys, your bytes, your business."
     </div>
 
-    <div class="flex items-end justify-between pt-2">
+    <p class="flex items-start gap-1.5 text-xs font-bold leading-relaxed text-gray-600">
+      <span aria-hidden="true">🔒</span>
+      <span>Local-first by design — encryption happens in your browser. The key
+        never leaves your link.</span>
+    </p>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
       <p class="text-[10px] font-bold text-gray-500">Made with ☕ in Melbourne</p>
-      <div class="flex items-center gap-1.5 text-[10px] font-extrabold text-gray-600">
-        <span>❤️</span>
+      <div class="flex items-center gap-1.5">
         <a
           href="https://github.com/pibulus"
           target="_blank"
           rel="noopener noreferrer"
-          class="underline hover:text-pink-600"
+          class="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border-2 border-black bg-white px-2.5 text-[11px] font-extrabold text-gray-700 shadow-[2px_2px_0px_0px_#000] transition-transform hover:-translate-y-0.5 hover:bg-purple-100 active:translate-y-0"
+          aria-label="Pablo on GitHub"
         >
-          Pablo / Pibulus
+          <span aria-hidden="true">🐙</span>
+          <span>GitHub</span>
+        </a>
+        <a
+          href="https://ko-fi.com/madebypablo"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border-2 border-black bg-white px-2.5 text-[11px] font-extrabold text-gray-700 shadow-[2px_2px_0px_0px_#000] transition-transform hover:-translate-y-0.5 hover:bg-pink-100 active:translate-y-0"
+          aria-label="Support on Ko-fi"
+        >
+          <span aria-hidden="true">☕</span>
+          <span>Ko-fi</span>
         </a>
       </div>
     </div>
