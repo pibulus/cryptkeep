@@ -349,6 +349,7 @@
           character="gravestone"
           accessory="sombrero"
           theme={$theme}
+          gradientFlow={false}
           {busy}
           ariaLabel="cryptkeep — decrypt file"
           on:activate={handleDownload}
@@ -359,6 +360,7 @@
           character="gravestone"
           accessory="none"
           theme={$theme}
+          gradientFlow={false}
           {busy}
           ariaLabel="cryptkeep — choose file"
           on:activate={() => document.getElementById("file-input")?.click()}
