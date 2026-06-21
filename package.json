@@ -11,7 +11,7 @@
     "dev": "vite dev --port 3005 --host",
     "build": "vite build",
     "preview": "vite preview",
-    "prepare": "svelte-kit sync",
+    "prepare": "svelte-kit sync || true",
     "format": "prettier --write .",
     "lint": "prettier --check . && eslint .",
     "check": "svelte-check --tsconfig ./jsconfig.json"
