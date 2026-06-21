@@ -9,6 +9,7 @@
   --ds-primary-color-rgb: 124, 58, 237;
   --ds-accent-color: #db2777;
   --ds-footer-surface-rgb: 250, 245, 255;
+  --app-suffix-gradient: linear-gradient(to bottom right, #7c3aed, #db2777);
 }
 
 html[data-theme="gothic"] {
@@ -18,6 +19,7 @@ html[data-theme="gothic"] {
   --ds-primary-color-rgb: 124, 58, 237;
   --ds-accent-color: #db2777;
   --ds-footer-surface-rgb: 250, 245, 255;
+  --app-suffix-gradient: linear-gradient(to bottom right, #7c3aed, #db2777);
 }
 
 html[data-theme="moss"] {
@@ -27,6 +29,7 @@ html[data-theme="moss"] {
   --ds-primary-color-rgb: 21, 128, 61;
   --ds-accent-color: #4d7c0f;
   --ds-footer-surface-rgb: 244, 251, 247;
+  --app-suffix-gradient: linear-gradient(to bottom right, #15803d, #4d7c0f);
 }
 
 html[data-theme="crypt"] {
@@ -36,6 +39,7 @@ html[data-theme="crypt"] {
   --ds-primary-color-rgb: 39, 39, 42;
   --ds-accent-color: #eab308;
   --ds-footer-surface-rgb: 244, 244, 245;
+  --app-suffix-gradient: linear-gradient(to bottom right, #27272a, #eab308);
 }
 
 html[data-theme="cyberpunk"] {
@@ -45,4 +49,5 @@ html[data-theme="cyberpunk"] {
   --ds-primary-color-rgb: 225, 29, 72;
   --ds-accent-color: #f59e0b;
   --ds-footer-surface-rgb: 255, 241, 242;
+  --app-suffix-gradient: linear-gradient(to bottom right, #e11d48, #f59e0b);
 }

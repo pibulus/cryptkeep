@@ -1,8 +1,8 @@
 <script>
   /**
    * AppSuffix — the ".app" label tag beside the product name.
-   * Reads the current theme from the <html data-theme> attribute so it recolors
-   * with the app's theme (Phase C). Self-contained: no store import.
+   * Self-contained: recolors via the --app-suffix-gradient token, which each
+   * theme defines in theme-variables.css under its html[data-theme] block.
    */
   export let color = "inherit";
   export let size = "35%";
@@ -52,21 +52,15 @@
     position: relative;
     transform-origin: center;
     padding: 0.1em 0;
-    /* default: cryptkeep gothic purple→pink; theme overrides below */
-    background-image: linear-gradient(to bottom right, #9333ea, #f472b6);
-  }
-
-  :global(html[data-theme="gothic"]) .app-text {
-    background-image: linear-gradient(to bottom right, #7c3aed, #db2777);
-  }
-  :global(html[data-theme="moss"]) .app-text {
-    background-image: linear-gradient(to bottom right, #15803d, #4d7c0f);
-  }
-  :global(html[data-theme="crypt"]) .app-text {
-    background-image: linear-gradient(to bottom right, #27272a, #eab308);
-  }
-  :global(html[data-theme="cyberpunk"]) .app-text {
-    background-image: linear-gradient(to bottom right, #e11d48, #f59e0b);
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    /* theme-driven via token; app default = cryptkeep purple→pink */
+    background-image: var(
+      --app-suffix-gradient,
+      linear-gradient(to bottom right, #9333ea, #f472b6)
+    );
+    background-size: var(--app-suffix-bg-size, auto);
+    animation: var(--app-suffix-anim, none);
   }
 
   .app-suffix:hover .app-text {
@@ -97,6 +91,23 @@
     .app-suffix {
       font-size: calc(var(--suffix-size) * 0.95);
     }
+    .bottom-right,
+    .bottom-left {
+      bottom: -0.8em;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .app-suffix {
+      font-size: calc(var(--suffix-size) * 0.9);
+    }
+    .bottom-right,
+    .bottom-left {
+      bottom: -0.8em;
+    }
+  }
+
+  @media (min-width: 1024px) {
     .bottom-right,
     .bottom-left {
       bottom: -0.8em;
