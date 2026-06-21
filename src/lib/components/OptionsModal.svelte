@@ -69,7 +69,7 @@
     <!-- Theme / vibe — mini gravestone per theme -->
     <div class="flex flex-col gap-2 rounded-xl border-2 border-black bg-white p-4">
       <span class="text-xs font-black uppercase text-gray-500">Vibe</span>
-      <div class="mt-1 grid grid-cols-4 gap-2" role="group" aria-label="Theme">
+      <div class="mt-1 grid grid-cols-4 gap-2" role="group" aria-label="Vibe">
         {#each THEME_LIST as t, index}
           <button
             type="button"
