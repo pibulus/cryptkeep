@@ -201,33 +201,4 @@
 	.mascot-layer {
 		transform-origin: center center;
 	}
-
-	/* Override default theme glows for DisplayMascot to be more subtle */
-	:global(.display-mascot .mascot-container.theme-peach) {
-		filter: drop-shadow(0 0 2px rgba(255, 120, 160, 0.2));
-		will-change: filter;
-		transform: translateZ(0);
-		backface-visibility: hidden;
-	}
-
-	:global(.display-mascot .mascot-container.theme-mint) {
-		filter: drop-shadow(0 0 2px rgba(80, 235, 170, 0.2));
-		will-change: filter;
-		transform: translateZ(0);
-		backface-visibility: hidden;
-	}
-
-	:global(.display-mascot .mascot-container.theme-bubblegum) {
-		filter: drop-shadow(0 0 2px rgba(200, 140, 255, 0.2));
-		will-change: filter;
-		transform: translateZ(0);
-		backface-visibility: hidden;
-	}
-
-	:global(.display-mascot .mascot-container.theme-rainbow) {
-		filter: drop-shadow(0 0 2px rgba(255, 170, 190, 0.2));
-		will-change: filter;
-		transform: translateZ(0);
-		backface-visibility: hidden;
-	}
 </style>

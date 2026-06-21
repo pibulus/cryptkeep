@@ -1,18 +1,14 @@
-/* Mascot Animations - Performance Optimized Version
-   Reduced animations, simplified shadows, GPU-accelerated transforms only
-*/
+/* Mascot Animations — cryptkeep edition (gothic/moss/crypt/cyberpunk themes) */
 
 /* ========================================
-   BASE STYLES - Minimal transitions
+   BASE STYLES
    ======================================== */
 
 .mascot-svg {
-  will-change: auto; /* Let browser decide */
+  will-change: auto;
   transition: transform 0.3s ease;
 }
 
-/* Initialization state - prevent flash during mount */
-/* Mascot is hidden until fullyReady flag is set (single atomic render) */
 .mascot-svg:not(.visible) {
   opacity: 0;
   pointer-events: none;
@@ -25,7 +21,7 @@
 
 .mascot-wobble-group {
   transform-origin: center center;
-  will-change: auto; /* Only set during animation */
+  will-change: auto;
 }
 
 .mascot-float-stage {
@@ -60,47 +56,38 @@
 }
 
 /* ========================================
-   THEME BASE - Single shadow layer
+   THEME BASE SHADOW — per-app-theme from CSS vars
    ======================================== */
 
-.theme-peach {
-  filter: drop-shadow(0 0 12px rgba(255, 135, 165, 0.3));
+.mascot-container.theme-gothic {
+  filter: drop-shadow(0 0 12px rgba(233, 213, 255, 0.28));
 }
 
-.theme-mint {
-  filter: drop-shadow(0 0 12px rgba(80, 235, 170, 0.3));
+.mascot-container.theme-moss {
+  filter: drop-shadow(0 0 12px rgba(209, 250, 229, 0.28));
 }
 
-.theme-bubblegum {
-  filter: drop-shadow(0 0 12px rgba(200, 140, 255, 0.3));
+.mascot-container.theme-crypt {
+  filter: drop-shadow(0 0 12px rgba(244, 244, 245, 0.28));
 }
 
-.theme-rainbow {
-  filter: drop-shadow(0 0 12px rgba(255, 170, 190, 0.3));
+.mascot-container.theme-cyberpunk {
+  filter: drop-shadow(0 0 12px rgba(254, 202, 202, 0.28));
 }
 
 /* ========================================
-   RECORDING STATE - Transform-based glow
+   RECORDING STATE
    ======================================== */
 
 .mascot-container.recording .mascot-wobble-group {
   animation: recording-pulse 2s ease-in-out infinite;
 }
 
-/* Single unified recording animation */
 @keyframes recording-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.95;
-  }
-  50% {
-    transform: scale(1.05);
-    opacity: 1;
-  }
+  0%, 100% { transform: scale(1); opacity: 0.95; }
+  50% { transform: scale(1.05); opacity: 1; }
 }
 
-/* Recording glow as box-shadow instead of filter (more performant) */
 .mascot-container.recording::before {
   content: "";
   position: absolute;
@@ -112,148 +99,73 @@
   animation: recording-glow-fade 2s ease-in-out infinite;
 }
 
-.mascot-container.recording.theme-peach::before {
-  background: radial-gradient(
-    circle,
-    rgba(255, 135, 165, 0.36) 0%,
-    transparent 72%
-  );
+.mascot-container.recording.theme-gothic::before {
+  background: radial-gradient(circle, rgba(233, 213, 255, 0.36) 0%, transparent 72%);
 }
-
-.mascot-container.recording.theme-mint::before {
-  background: radial-gradient(
-    circle,
-    rgba(80, 235, 170, 0.36) 0%,
-    transparent 72%
-  );
+.mascot-container.recording.theme-moss::before {
+  background: radial-gradient(circle, rgba(209, 250, 229, 0.36) 0%, transparent 72%);
 }
-
-.mascot-container.recording.theme-bubblegum::before {
-  background: radial-gradient(
-    circle,
-    rgba(200, 140, 255, 0.36) 0%,
-    transparent 72%
-  );
+.mascot-container.recording.theme-crypt::before {
+  background: radial-gradient(circle, rgba(244, 244, 245, 0.36) 0%, transparent 72%);
 }
-
-.mascot-container.recording.theme-rainbow::before {
-  background: radial-gradient(
-    circle,
-    rgba(180, 130, 255, 0.36) 0%,
-    transparent 72%
-  );
-}
-
-.mascot-container.recording.theme-peach {
-  filter: drop-shadow(0 0 18px rgba(255, 130, 170, 0.72))
-    drop-shadow(0 0 30px rgba(255, 178, 150, 0.34));
-}
-
-.mascot-container.recording.theme-mint {
-  filter: drop-shadow(0 0 18px rgba(80, 235, 170, 0.72))
-    drop-shadow(0 0 30px rgba(80, 210, 235, 0.34));
-}
-
-.mascot-container.recording.theme-bubblegum {
-  filter: drop-shadow(0 0 18px rgba(200, 140, 255, 0.72))
-    drop-shadow(0 0 30px rgba(255, 120, 190, 0.32));
-}
-
-.mascot-container.recording.theme-rainbow {
-  filter: drop-shadow(0 0 18px rgba(180, 130, 255, 0.72))
-    drop-shadow(0 0 30px rgba(120, 205, 255, 0.34));
+.mascot-container.recording.theme-cyberpunk::before {
+  background: radial-gradient(circle, rgba(254, 202, 202, 0.36) 0%, transparent 72%);
 }
 
 @keyframes recording-glow-fade {
-  0%,
-  100% {
-    opacity: 0.5;
-  }
-  50% {
-    opacity: 0.8;
-  }
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.8; }
 }
 
 /* ========================================
-   WOBBLE ANIMATIONS - Simplified
-   Applied to parent element to avoid conflict with recording-pulse
+   WOBBLE ANIMATIONS
    ======================================== */
 
 .mascot-spin-pivot.wobble-left {
   animation: mascot-wobble-left 0.4s ease-out;
 }
-
 .mascot-spin-pivot.wobble-right {
   animation: mascot-wobble-right 0.4s ease-out;
 }
-
 .mascot-spin-pivot.wobble-both {
   animation: mascot-wobble-both 0.6s ease-out;
 }
 
 @keyframes mascot-wobble-left {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  50% {
-    transform: rotate(-6deg);
-  }
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-6deg); }
 }
-
 @keyframes mascot-wobble-right {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  50% {
-    transform: rotate(6deg);
-  }
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(6deg); }
 }
-
 @keyframes mascot-wobble-both {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  25% {
-    transform: rotate(-6deg);
-  }
-  75% {
-    transform: rotate(6deg);
-  }
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
 }
 
 /* ========================================
-   SLEEP & WAKE ANIMATIONS - Enhanced personality
+   SLEEP & WAKE
    ======================================== */
 
-/* Falling asleep - gradual eye closing with drowsy progression */
 .mascot-container.asleep .mascot-eye {
   animation: mascot-falling-asleep 5s ease-in-out 1 forwards;
   transform-origin: center center;
 }
-
-/* Waking up - shake the whole mascot */
 .mascot-container.waking-up .mascot-spin-pivot {
   animation: mascot-wake-up-shake 0.8s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
   transform-origin: center center;
 }
-
-/* Waking up - blink eyes open */
 .mascot-container.waking-up .mascot-eye {
   animation: mascot-wake-up-blink 0.8s ease-in-out 1 forwards;
   transform-origin: center center;
 }
 
-/* Gentle ambient floating for idle state.
-   Runs on the HTML stage so movement is measured in real screen pixels. */
-.mascot-container:not(.recording):not(.asleep):not(.waking-up):not(
-    .initializing
-  ):not(.spin):not(.mascot-special-peek):not(.mascot-special-shimmy)
+/* Gentle ambient float for idle state */
+.mascot-container:not(.recording):not(.asleep):not(.waking-up):not(.initializing):not(.spin):not(.mascot-special-peek):not(.mascot-special-shimmy)
   .mascot-float-stage {
-  animation: mascot-idle-float var(--mascot-float-speed, 5.8s) ease-in-out
-    infinite;
+  animation: mascot-idle-float var(--mascot-float-speed, 5.8s) ease-in-out infinite;
   animation-delay: var(--mascot-float-delay, 0s);
 }
 
@@ -262,8 +174,7 @@
 }
 
 @keyframes mascot-idle-float {
-  0%,
-  100% {
+  0%, 100% {
     transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
   }
   35% {
@@ -287,68 +198,33 @@
 }
 
 @keyframes mascot-recording-float {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  50% {
-    transform: translate3d(0, -4px, 0) rotate(0.25deg);
-  }
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -4px, 0) rotate(0.25deg); }
 }
 
 @keyframes mascot-falling-asleep {
-  0% {
-    transform: scaleY(1);
-  }
-  40% {
-    transform: scaleY(0.5);
-  }
-  70% {
-    transform: scaleY(0.3);
-  }
-  100% {
-    transform: scaleY(0.15);
-  }
+  0% { transform: scaleY(1); }
+  40% { transform: scaleY(0.5); }
+  70% { transform: scaleY(0.3); }
+  100% { transform: scaleY(0.15); }
 }
 
 @keyframes mascot-wake-up-shake {
-  10%,
-  90% {
-    transform: translate3d(-1px, 0, 0) scale(1.01) rotate(-0.5deg);
-  }
-  20%,
-  80% {
-    transform: translate3d(2px, 0, 0) scale(0.99) rotate(0.5deg);
-  }
-  30%,
-  50%,
-  70% {
-    transform: translate3d(-3px, 0, 0) scale(1.02) rotate(-0.8deg);
-  }
-  40%,
-  60% {
-    transform: translate3d(3px, 0, 0) scale(0.98) rotate(0.8deg);
-  }
-  100% {
-    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-  }
+  10%, 90% { transform: translate3d(-1px, 0, 0) scale(1.01) rotate(-0.5deg); }
+  20%, 80% { transform: translate3d(2px, 0, 0) scale(0.99) rotate(0.5deg); }
+  30%, 50%, 70% { transform: translate3d(-3px, 0, 0) scale(1.02) rotate(-0.8deg); }
+  40%, 60% { transform: translate3d(3px, 0, 0) scale(0.98) rotate(0.8deg); }
+  100% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
 }
 
 @keyframes mascot-wake-up-blink {
-  0%,
-  50% {
-    transform: scaleY(0.05);
-  }
-  70% {
-    transform: scaleY(1.2);
-  }
-  100% {
-    transform: scaleY(1);
-  }
+  0%, 50% { transform: scaleY(0.05); }
+  70% { transform: scaleY(1.2); }
+  100% { transform: scaleY(1); }
 }
 
 /* ========================================
-   INITIAL LOAD - Single animation
+   INITIAL LOAD
    ======================================== */
 
 .mascot-wobble-group.initial-load-effect {
@@ -356,105 +232,44 @@
 }
 
 @keyframes initial-appear {
-  0% {
-    transform: scale(0) rotate(0deg);
-    opacity: 0;
-  }
-  40% {
-    opacity: 1;
-  }
-  70% {
-    transform: scale(1.1) rotate(0deg);
-  }
-  100% {
-    transform: scale(1) rotate(0deg);
-    opacity: 1;
-  }
+  0% { transform: scale(0) rotate(0deg); opacity: 0; }
+  40% { opacity: 1; }
+  70% { transform: scale(1.1) rotate(0deg); }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
 }
 
 /* ========================================
-   EYE ANIMATIONS - GPU accelerated
+   EYE ANIMATIONS
    ======================================== */
 
 .mascot-eye {
   transform-origin: center center;
-  /* No transition - JS smoothing handles eye movement for better responsiveness */
 }
 
-/* Blink uses scaleY only (GPU accelerated) */
 .mascot-eye.blink {
   animation: eye-blink 0.3s ease-in-out;
 }
 
 @keyframes eye-blink {
-  0%,
-  100% {
-    transform: scaleY(1);
-  }
-  50% {
-    transform: scaleY(0.1);
-  }
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.1); }
 }
 
 /* ========================================
-   HOVER STATES - Glow and continuous animation
+   HOVER STATES
    ======================================== */
 
 .mascot-container:hover .mascot-svg {
   animation: mascot-hover 1.2s ease-in-out infinite alternate;
 }
 
-/* Multi-layer drop-shadow glow on hover per theme */
-.mascot-container:hover.theme-peach {
-  filter: drop-shadow(0 0 20px rgba(255, 130, 170, 0.85))
-    drop-shadow(0 0 30px rgba(255, 160, 180, 0.7))
-    drop-shadow(0 0 45px rgba(255, 180, 190, 0.5));
-}
-
-.mascot-container:hover.theme-mint {
-  filter: drop-shadow(0 0 20px rgba(80, 235, 170, 0.85))
-    drop-shadow(0 0 30px rgba(60, 220, 240, 0.65))
-    drop-shadow(0 0 45px rgba(130, 255, 140, 0.5));
-}
-
-.mascot-container:hover.theme-bubblegum {
-  filter: drop-shadow(0 0 20px rgba(210, 120, 255, 0.85))
-    drop-shadow(0 0 30px rgba(255, 110, 180, 0.65))
-    drop-shadow(0 0 45px rgba(170, 190, 255, 0.5));
-}
-
-.mascot-container:hover.theme-rainbow {
-  filter: drop-shadow(0 0 20px rgba(180, 130, 255, 0.85))
-    drop-shadow(0 0 30px rgba(130, 160, 255, 0.7))
-    drop-shadow(0 0 45px rgba(140, 180, 255, 0.6))
-    drop-shadow(0 0 60px rgba(160, 220, 255, 0.5))
-    drop-shadow(0 0 5px rgba(255, 255, 255, 0.8));
-}
-
 @keyframes mascot-hover {
-  0% {
-    transform: scale(1.005) translateY(0);
-  }
-  100% {
-    transform: scale(1.015) translateY(-3px);
-  }
+  0% { transform: scale(1.005) translateY(0); }
+  100% { transform: scale(1.015) translateY(-3px); }
 }
 
 /* ========================================
-   GRADIENT ANIMATIONS - DISABLED
-   Remove all gradient stop animations for performance
-   ======================================== */
-
-/* Gradients remain static - no animations */
-#peachGradient,
-#mintGradient,
-#bubblegumGradient,
-#rainbowGradient {
-  /* No animations */
-}
-
-/* ========================================
-   SPECIAL ANIMATIONS - On-demand only
+   SPECIAL ANIMATIONS
    ======================================== */
 
 .mascot-container.spin .mascot-spin-pivot {
@@ -465,69 +280,35 @@
   animation: mascot-one-eye-pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   transform-origin: center center;
 }
-
 .mascot-container.mascot-special-peek .mascot-eye-right {
   animation: mascot-one-eye-squint 0.42s ease-out both;
   transform-origin: center center;
 }
-
 .mascot-container.mascot-special-shimmy .mascot-spin-pivot {
   animation: mascot-tiny-shimmy 0.78s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Spin 360° in place - no translation, stays centered */
 @keyframes mascot-spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
-
 @keyframes mascot-one-eye-pop {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  45% {
-    transform: translate3d(-1px, -0.5px, 0) scale(1.28, 1.18);
-  }
-  70% {
-    transform: translate3d(0.5px, 0, 0) scale(0.96, 1.02);
-  }
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  45% { transform: translate3d(-1px, -0.5px, 0) scale(1.28, 1.18); }
+  70% { transform: translate3d(0.5px, 0, 0) scale(0.96, 1.02); }
 }
-
 @keyframes mascot-one-eye-squint {
-  0%,
-  100% {
-    transform: scaleY(1);
-  }
-  45% {
-    transform: scaleY(0.45);
-  }
+  0%, 100% { transform: scaleY(1); }
+  45% { transform: scaleY(0.45); }
 }
-
 @keyframes mascot-tiny-shimmy {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  18% {
-    transform: translate3d(-2px, 0, 0) rotate(-1.3deg);
-  }
-  36% {
-    transform: translate3d(2px, -0.5px, 0) rotate(1.1deg);
-  }
-  54% {
-    transform: translate3d(-1px, 0.5px, 0) rotate(-0.7deg);
-  }
-  72% {
-    transform: translate3d(1px, 0, 0) rotate(0.4deg);
-  }
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  18% { transform: translate3d(-2px, 0, 0) rotate(-1.3deg); }
+  36% { transform: translate3d(2px, -0.5px, 0) rotate(1.1deg); }
+  54% { transform: translate3d(-1px, 0.5px, 0) rotate(-0.7deg); }
+  72% { transform: translate3d(1px, 0, 0) rotate(0.4deg); }
 }
 
-/* Ensure spin pivot stays centered */
 .mascot-spin-pivot {
   transform-origin: center center;
 }
@@ -536,7 +317,6 @@
    PERFORMANCE UTILITIES
    ======================================== */
 
-/* Respect reduced-motion: kill float / shimmer / gradient-flow / blink / wobble. */
 @media (prefers-reduced-motion: reduce) {
   .mascot-svg,
   .mascot-shape,
@@ -552,7 +332,6 @@
   }
 }
 
-/* Force hardware acceleration on key elements */
 .mascot-float-stage,
 .mascot-wobble-group,
 .mascot-svg {
@@ -561,12 +340,11 @@
   perspective: 1000px;
 }
 
-/* Pause animations when not visible */
 .animations-paused * {
   animation-play-state: paused !important;
 }
 
-/* Character outline stroke adjustments for toiletroll */
+/* Character-specific overrides */
 .mascot-svg.character-toiletroll .mascot-outline-path {
   fill: none !important;
   stroke: #000000 !important;
@@ -575,9 +353,6 @@
   stroke-linejoin: round !important;
 }
 
-/* Gravestone's body line-work is FILLED (potrace-style), not a single
-   stroked path. Render it as solid black fill over the gradient, and let the
-   crack/flower children keep their own inline stroke/fill. */
 .mascot-svg.character-gravestone .mascot-outline-path {
   fill: #1a1730 !important;
   stroke: none !important;

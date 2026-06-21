@@ -20,7 +20,6 @@ import {
   ANIMATION_TIMING,
 } from "../animationConfig.js";
 import { mascotState } from "../stores/mascotState.js";
-import { initGradientAnimation } from "../gradientAnimator.js";
 import { pickSpecialAnimation } from "../personality.js";
 
 // Animation timers
@@ -69,18 +68,9 @@ export function initAnimations(elements, config = {}) {
  */
 export function initThemeAnimation(svgElement, theme) {
   if (!svgElement || !theme) return;
-
-  // Force a reflow to ensure CSS transitions apply correctly
   forceReflow(svgElement);
-
-  // Get the shape element
   const shapeElem = svgElement.querySelector(".mascot-shape");
-  if (shapeElem) {
-    forceReflow(shapeElem);
-  }
-
-  // Initialize gradient animations
-  initGradientAnimation(theme, svgElement);
+  if (shapeElem) forceReflow(shapeElem);
 }
 
 /**

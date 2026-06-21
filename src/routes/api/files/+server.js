@@ -14,6 +14,31 @@ const TTL_MS = TTL_DAYS * 24 * 60 * 60 * 1000;
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// ── rate limiting (in-memory, resets on restart — enough for a personal Pi) ──
+const RATE_WINDOW_MS = 60_000; // 1 minute window
+const RATE_MAX_UPLOADS = 10; // max uploads per IP per window
+const RATE_MAX_DOWNLOADS = 30; // max downloads per IP per window
+const rateBuckets = new Map(); // IP → { count, windowStart }
+
+function getClientIp(request) {
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0].trim();
+  return request.headers.get("x-real-ip") || "127.0.0.1";
+}
+
+function checkRateLimit(request, maxRequests) {
+  const ip = getClientIp(request);
+  const now = Date.now();
+  let bucket = rateBuckets.get(ip);
+  if (!bucket || now - bucket.windowStart > RATE_WINDOW_MS) {
+    bucket = { count: 1, windowStart: now };
+    rateBuckets.set(ip, bucket);
+    return true;
+  }
+  bucket.count++;
+  return bucket.count <= maxRequests;
+}
+
 if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 const blobPath = (id) => path.join(UPLOAD_DIR, id);
@@ -47,6 +72,10 @@ async function sweepExpired() {
 
 export async function POST({ request }) {
   sweepExpired();
+
+  if (!checkRateLimit(request, RATE_MAX_UPLOADS)) {
+    return error(429, "Too many uploads — slow down");
+  }
 
   const contentType = request.headers.get("content-type") || "";
   if (!contentType.includes("multipart/form-data")) {
@@ -91,7 +120,15 @@ export async function POST({ request }) {
         expiresAt: now + TTL_MS,
       }),
     );
-    return json({ id, expiresAt: now + TTL_MS, ttlDays: TTL_DAYS });
+    return json(
+      { id, expiresAt: now + TTL_MS, ttlDays: TTL_DAYS },
+      {
+        headers: {
+          "X-Content-Type-Options": "nosniff",
+          "Content-Security-Policy": "default-src 'none'",
+        },
+      },
+    );
   } catch (err) {
     await fsp.rm(dest, { force: true }).catch(() => {});
     console.error("Upload error:", err);
@@ -99,8 +136,12 @@ export async function POST({ request }) {
   }
 }
 
-export async function GET({ url }) {
+export async function GET({ url, request }) {
   sweepExpired();
+
+  if (!checkRateLimit(request, RATE_MAX_DOWNLOADS)) {
+    return error(429, "Too many downloads — slow down");
+  }
 
   const id = url.searchParams.get("id");
   if (!id || !UUID_RE.test(id)) return error(400, "Invalid file ID");
@@ -124,6 +165,8 @@ export async function GET({ url }) {
     headers: {
       "Content-Type": "application/octet-stream",
       "Cache-Control": "private, max-age=3600",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; sandbox",
     },
   });
 }

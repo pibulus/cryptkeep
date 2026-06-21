@@ -18,8 +18,8 @@
   let busy = false;
   let busyLabel = "Securing…";
   let error = "";
-  
-  // State for upload success
+
+  // Upload success state
   let secureLink = "";
   let passphrase = "";
   let fileId = "";
@@ -27,12 +27,48 @@
   let isRetrieving = false;
   let copied = false;
 
-  // Modal states
-  let showIntro = false;
-  let showAbout = false;
-  let showOptions = false;
-  let wordCount = 4; // Passphrase word count (4, 6, 8)
-  
+  // ── Trust-building flow state ──
+  const FLOW = {
+    KEYGEN: "keygen",
+    READING: "reading",
+    ENCRYPTING: "encrypting",
+    FINGERPRINT: "fingerprint",
+    UPLOADING: "uploading",
+    CEREMONY: "ceremony",
+    DONE: "done",
+  };
+
+  const STEPS = [
+    { key: FLOW.KEYGEN, label: "Forging a 256-bit key", detail: "PBKDF2-HMAC-SHA256 · 100,000 rounds" },
+    { key: FLOW.READING, label: "Reading file", detail: "" },
+    { key: FLOW.ENCRYPTING, label: "Locking with AES-256-GCM", detail: "Every byte scrambled, client-side" },
+    { key: FLOW.FINGERPRINT, label: "Taking a fingerprint", detail: "SHA-256 hash of the locked data" },
+    { key: FLOW.UPLOADING, label: "Laying it to rest in the vault", detail: "Only ciphertext ever touches the server" },
+  ];
+
+  let flowPhase = null;
+  let fingerprint = "";
+  let originalBytes = null;
+  let keyConfirmed = false;
+  let verifying = false;
+  let verified = null; // null | true | false
+  let fileName = "";
+  let fileSizeFmt = "";
+
+  function formatBytes(bytes) {
+    if (bytes === 0) return "0 B";
+    const k = 1024;
+    const sizes = ["B", "KB", "MB", "GB"];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return `${(bytes / Math.pow(k, i)).toFixed(i > 0 ? 1 : 0)} ${sizes[i]}`;
+  }
+
+  function bytesToHex(buffer) {
+    return Array.from(buffer)
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
   // Parse hash parameters for retrieval & load onboarding settings
   onMount(() => {
     const hash = window.location.hash.slice(1);
@@ -68,19 +104,40 @@
     localStorage.setItem("cryptkeep:word_count", String(count));
   }
 
+  // ── ENCRYPTION FLOW ──
+
   async function handleUpload(file) {
+    if (busy) return;
     error = "";
     busy = true;
-    busyLabel = "Encrypting…";
+    flowPhase = FLOW.KEYGEN;
+    fileName = file.name;
+    fileSizeFmt = formatBytes(file.size);
+    fingerprint = "";
+    originalBytes = null;
+    keyConfirmed = false;
+    verified = null;
     mascot?.startThinking();
 
     try {
-      // 1. Encrypt client-side using Web Crypto and user's wordCount settings
+      // 1. Read original file bytes (cached for later verification)
+      flowPhase = FLOW.READING;
+      const buf = await file.arrayBuffer();
+      originalBytes = new Uint8Array(buf);
+
+      // 2. Encrypt client-side using Web Crypto
+      flowPhase = FLOW.ENCRYPTING;
       const { encryptedBlob, passphrase: key } = await encryptFile(file, wordCount);
       passphrase = key;
 
-      // 2. Upload encrypted blob
-      busyLabel = "Uploading…";
+      // 3. Compute SHA-256 fingerprint of the encrypted blob
+      flowPhase = FLOW.FINGERPRINT;
+      const encBuf = await encryptedBlob.arrayBuffer();
+      const hashBuffer = await crypto.subtle.digest("SHA-256", encBuf);
+      fingerprint = bytesToHex(new Uint8Array(hashBuffer));
+
+      // 4. Upload encrypted blob
+      flowPhase = FLOW.UPLOADING;
       const formData = new FormData();
       formData.append("file", encryptedBlob, "encrypted.bin");
 
@@ -90,7 +147,13 @@
       });
 
       if (!response.ok) {
-        throw new Error("Server rejected upload");
+        const text = await response.text();
+        let msg = `Upload failed (${response.status})`;
+        try {
+          const parsed = JSON.parse(text);
+          if (parsed.message) msg = parsed.message;
+        } catch {}
+        throw new Error(msg);
       }
 
       const data = await response.json();
@@ -100,35 +163,95 @@
       // Build link with key in hash (never sent to server!)
       secureLink = `${window.location.origin}/#id=${fileId}&key=${passphrase}`;
       copied = false;
+
+      // Move to ceremony — user must acknowledge key before seeing link
+      flowPhase = FLOW.CEREMONY;
       mascot?.react(10);
     } catch (e) {
       error = e.message;
+      flowPhase = null;
     }
 
     busy = false;
     mascot?.stopThinking();
   }
 
+  function confirmKey() {
+    keyConfirmed = true;
+    flowPhase = FLOW.DONE;
+  }
+
+  // ── VERIFICATION ──
+
+  async function verifyDecryption() {
+    if (verifying || !originalBytes) return;
+    verifying = true;
+    verified = null;
+    error = "";
+
+    try {
+      // Fetch the stored encrypted blob
+      const response = await fetch(`/api/files?id=${fileId}`);
+      if (!response.ok) {
+        throw new Error("Failed to fetch encrypted file for verification");
+      }
+
+      const arrayBuffer = await response.arrayBuffer();
+
+      // Decrypt in-browser
+      const { fileBlob } = await decryptFile(arrayBuffer, passphrase);
+
+      // Compare byte-for-byte with the original
+      const decryptedBuf = new Uint8Array(await fileBlob.arrayBuffer());
+
+      if (decryptedBuf.length !== originalBytes.length) {
+        verified = false;
+      } else {
+        verified = decryptedBuf.every((b, i) => b === originalBytes[i]);
+      }
+
+      mascot?.react(verified ? 8 : 3);
+    } catch (e) {
+      verified = false;
+      error = e.message;
+    }
+
+    verifying = false;
+  }
+
+  // ── COPY KEY ──
+
+  function copyKey() {
+    navigator.clipboard.writeText(passphrase);
+    copied = true;
+    setTimeout(() => (copied = false), 2000);
+  }
+
+  // ── DOWNLOAD (retrieval flow) ──
+
   async function handleDownload() {
+    if (busy) return;
     error = "";
     busy = true;
     busyLabel = "Downloading…";
     mascot?.startThinking();
 
     try {
-      // 1. Fetch encrypted blob
       const response = await fetch(`/api/files?id=${fileId}`);
       if (!response.ok) {
-        throw new Error("Encrypted file not found or expired");
+        const text = await response.text();
+        let msg = `Download failed (${response.status})`;
+        try {
+          const parsed = JSON.parse(text);
+          if (parsed.message) msg = parsed.message;
+        } catch {}
+        throw new Error(msg);
       }
 
       const arrayBuffer = await response.arrayBuffer();
-
-      // 2. Decrypt in-browser
       busyLabel = "Decrypting…";
       const { fileBlob, name } = await decryptFile(arrayBuffer, passphrase);
 
-      // 3. Download
       const url = URL.createObjectURL(fileBlob);
       const a = document.createElement("a");
       a.href = url;
@@ -137,7 +260,7 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      
+
       mascot?.react(5);
     } catch (e) {
       error = e.message;
@@ -174,7 +297,14 @@
     passphrase = "";
     fileId = "";
     isRetrieving = false;
+    flowPhase = null;
+    fingerprint = "";
+    originalBytes = null;
+    keyConfirmed = false;
+    verified = null;
   }
+
+  $: stepIndex = flowPhase ? STEPS.findIndex((s) => s.key === flowPhase) : -1;
 
   // Lock body scroll when modals are visible
   $: if (typeof document !== "undefined") {
@@ -184,6 +314,12 @@
       document.body.classList.remove("modal-open");
     }
   }
+
+  // Modal states
+  let showIntro = false;
+  let showAbout = false;
+  let showOptions = false;
+  let wordCount = 4;
 </script>
 
 <svelte:head>
@@ -192,6 +328,7 @@
 
 <PageLayout>
   <div class="flex w-full flex-col items-center gap-5">
+    <!-- ── Mascot ── -->
     <div class="mascot-slot">
       {#if isRetrieving}
         <Mascot
@@ -216,9 +353,12 @@
       {/if}
     </div>
 
+    <!-- ================================================================
+         RETRIEVAL VIEW
+         ================================================================ -->
     {#if isRetrieving}
       <AnimatedTitle title="cryptkeep" subtitle="Encrypted file detected. Click the mascot or button below to decrypt and download it." />
-      
+
       <button class="dl-btn" disabled={busy} on:click={handleDownload}>
         {#if busy}{busyLabel}{:else}Decrypt & Download File{/if}
       </button>
@@ -226,51 +366,193 @@
       <button class="text-xs font-bold text-gray-500 hover:text-black underline mt-2" on:click={clearSession}>
         Upload another file
       </button>
-    {:else if secureLink}
+
+    <!-- ================================================================
+         DONE — Full result view with trust features
+         ================================================================ -->
+    {:else if flowPhase === FLOW.DONE}
       <AnimatedTitle
         title="secured!"
-        subtitle={`Your file is locked and uploaded. The key lives only in the link below — lose it and it's gone forever.${ttlDays ? ` Auto-deletes in ${ttlDays} days.` : ""}`}
+        subtitle="Your file is locked and stored. The key lives only in the link below — lose it and it's gone forever."
       />
-      
-      <div class="w-full space-y-4">
-        <!-- Passphrase & Link box -->
-        <div class="rounded-2xl border-4 border-black bg-white p-5 shadow-[6px_6px_0px_0px_#000] space-y-3">
-          <div>
-            <span class="text-xs font-extrabold uppercase text-gray-500 tracking-wider">Passphrase</span>
-            <p class="font-mono font-bold text-lg select-all bg-yellow-100 px-3 py-2 rounded-xl border-2 border-black inline-block mt-1">
-              {passphrase}
-            </p>
+
+      <!-- Security Receipt Card -->
+      <div class="receipt-card">
+        <div class="receipt-header">🪦 your receipt</div>
+
+        <div class="receipt-grid">
+          <div class="receipt-cell">
+            <span class="receipt-label">Algorithm</span>
+            <span class="receipt-value">AES-256-GCM</span>
           </div>
-          
-          <div>
-            <span class="text-xs font-extrabold uppercase text-gray-500 tracking-wider">Vault Link</span>
-            <div class="flex gap-2 mt-1">
-              <input type="text" readonly value={secureLink} class="flex-1 font-mono text-xs p-2.5 border-2 border-black rounded-xl bg-gray-50 select-all" />
-              <button class="copy-btn" on:click={copyToClipboard}>
-                {copied ? "Copied!" : "Copy"}
-              </button>
+          <div class="receipt-cell">
+            <span class="receipt-label">Key Derivation</span>
+            <span class="receipt-value">PBKDF2 · 100k rounds</span>
+          </div>
+          <div class="receipt-cell">
+            <span class="receipt-label">Original file</span>
+            <span class="receipt-value">{fileName} ({fileSizeFmt})</span>
+          </div>
+          {#if ttlDays}
+          <div class="receipt-cell">
+            <span class="receipt-label">Auto-deletes</span>
+            <span class="receipt-value">In {ttlDays} days</span>
+          </div>
+          {/if}
+        </div>
+
+        <!-- Fingerprint -->
+        <div class="fingerprint-box">
+          <span class="receipt-label">Ciphertext Fingerprint (SHA-256)</span>
+          <p class="fingerprint-hex">{fingerprint}</p>
+          <p class="fingerprint-note">The lock's fingerprint. Screenshot this. Only your key reverses it.</p>
+        </div>
+
+        <!-- Passphrase -->
+        <div class="mt-4">
+          <span class="receipt-label">Your Passphrase</span>
+          <div class="passphrase-display">
+            <span class="font-mono font-bold text-base select-all">{passphrase}</span>
+            <button class="copy-key-btn" on:click={copyKey}>
+              {copied ? "Copied!" : "Copy"}
+            </button>
+          </div>
+        </div>
+
+        <!-- Vault Link -->
+        <div class="mt-4">
+          <span class="receipt-label">Vault Link</span>
+          <div class="flex gap-2 mt-1">
+            <input type="text" readonly value={secureLink} class="link-input" />
+            <button class="copy-btn" on:click={copyToClipboard}>
+              {copied ? "Copied!" : "Copy"}
+            </button>
+          </div>
+        </div>
+
+        <p class="warning-text">
+          The passphrase is never stored on the server. Lose the link or key, and your file stays in the ground.
+        </p>
+
+        <!-- Verify button -->
+        <div class="verify-section">
+          {#if verified === null}
+            <button class="verify-btn" disabled={verifying} on:click={verifyDecryption}>
+              {#if verifying}
+                <span class="spinner mr-2"></span>
+                Verifying…
+              {:else}
+                🔍 Test decryption — verify your file decrypts correctly
+              {/if}
+            </button>
+            <p class="verify-hint">Fetches the blob back and decrypts it locally. Nothing exposed to the server.</p>
+          {:else if verified}
+            <div class="verify-pass">
+              ✅ Verified — your file decrypts perfectly
             </div>
-          </div>
-          
-          <p class="text-[11px] text-red-500 font-bold leading-tight">
-            ⚠️ IMPORTANT: We do not store your passphrase on the server. If you lose this link or key, your file is gone forever.
-          </p>
+          {:else}
+            <div class="verify-fail">
+              ❌ Verification failed — the decrypted data didn't match. Your passphrase may have changed or the file was corrupted.
+            </div>
+          {/if}
+        </div>
+      </div>
+
+      <button class="text-sm font-extrabold text-gray-600 hover:text-black underline block text-center w-full mt-4" on:click={clearSession}>
+        Upload another file
+      </button>
+
+    <!-- ================================================================
+         KEY CEREMONY — Passphrase reveal with forced confirmation
+         ================================================================ -->
+    {:else if flowPhase === FLOW.CEREMONY}
+      <AnimatedTitle
+        title="your key is ready"
+        subtitle="This passphrase unlocks the file. Nothing else can. If you lose it, it's interred."
+      />
+
+      <div class="ceremony-card">
+        <div class="ceremony-icon">🪦</div>
+        <h2 class="ceremony-title">The grave is dug. Only this key opens it.</h2>
+
+        <div class="ceremony-passphrase">
+          <span class="font-mono font-black text-xl tracking-tight select-all">{passphrase}</span>
         </div>
 
-        <!-- QR Code Sync -->
-        <div class="flex flex-col items-center justify-center rounded-2xl border-4 border-black bg-purple-100/50 p-5 shadow-[6px_6px_0px_0px_#000] gap-3">
-          <p class="font-extrabold text-sm text-center">Scan to download securely on mobile:</p>
-          <img src={`https://qrbuddy.app/render-qr?d=${encodeURIComponent(secureLink)}&s=sunset&size=256`} alt="Secure QR Code" class="w-48 h-48 border-4 border-black rounded-xl shadow-[3px_3px_0px_0px_#000]" />
-        </div>
+        <p class="ceremony-warning">
+          This <strong>is</strong> the only copy. Nothing stored on the server. Nothing recoverable.
+          Lose it and your file stays in the ground.
+        </p>
 
-        <button class="text-sm font-extrabold text-gray-600 hover:text-black underline block text-center w-full mt-4" on:click={clearSession}>
-          Upload another file
+        <button class="ceremony-copy-btn" on:click={copyKey}>
+          {copied ? "✓ Copied!" : "📋 Copy to Clipboard"}
+        </button>
+
+        <button
+          class="ceremony-confirm-btn"
+          disabled={!copied}
+          on:click={confirmKey}
+        >
+          {copied
+            ? "✅ Got it. Show me the link."
+            : "Copy the key above first"}
         </button>
       </div>
+
+    <!-- ================================================================
+         PROGRESS CARD — Step-by-step encryption progress
+         ================================================================ -->
+    {:else if flowPhase}
+      <AnimatedTitle
+        title="securing…"
+        subtitle="{fileName} · {fileSizeFmt}"
+      />
+
+      <div class="progress-card">
+        <div class="progress-header">⚰️ locking up {fileName}</div>
+
+        <div class="steps-list">
+          {#each STEPS as step, i}
+            {@const done = i < stepIndex}
+            {@const active = i === stepIndex}
+            {@const pending = i > stepIndex}
+            <div
+              class="step-row"
+              class:step-done={done}
+              class:step-active={active}
+              class:step-pending={pending}
+              style="--step-delay: {i * 0.08}s"
+            >
+              <span class="step-icon">
+                {#if done}✓{:else if active}●{:else}○{/if}
+              </span>
+              <div class="step-text">
+                <span class="step-label">{step.label}</span>
+                {#if step.detail}
+                  <span class="step-detail">{step.detail}</span>
+                {/if}
+                {#if active && step.key === FLOW.READING}
+                  <span class="step-detail">{fileSizeFmt}</span>
+                {/if}
+              </div>
+            </div>
+          {/each}
+        </div>
+
+        {#if fingerprint}
+          <div class="fp-preview">
+            <span class="fp-preview-label">Fingerprint</span>
+            <code class="fp-preview-hex">{fingerprint.slice(0, 16)}…</code>
+          </div>
+        {/if}
+      </div>
+
+    <!-- ================================================================
+         DEFAULT — Drop zone
+         ================================================================ -->
     {:else}
       <AnimatedTitle title="cryptkeep" subtitle="Drop a file here to encrypt it on-the-fly and save it on the server. Zero-knowledge local vault." />
 
-      <!-- Drop zone -->
       <label
         for="file-input"
         class="drop"
@@ -297,24 +579,20 @@
     {/if}
 
     {#if error}
-      <p class="rounded-xl bg-red-50 px-4 py-2 text-sm font-semibold text-red-600 border-2 border-red-500">
+      <p class="rounded-xl bg-red-50 px-4 py-2 text-sm font-semibold text-red-600 border-2 border-red-500" role="alert">
         {error}
       </p>
     {/if}
-
   </div>
 
   <svelte:fragment slot="footer-buttons">
-    <FooterComponent 
-      on:showAbout={() => (showAbout = true)} 
-      on:showOptions={() => (showOptions = true)} 
+    <FooterComponent
+      on:showAbout={() => (showAbout = true)}
+      on:showOptions={() => (showOptions = true)}
     />
   </svelte:fragment>
 </PageLayout>
 
-<!-- ===================================================================
-     MODALS — shared Modal shell, gothic-brutalist content
-     =================================================================== -->
 <IntroModal open={showIntro} on:close={closeIntro} />
 <AboutModal open={showAbout} on:close={() => (showAbout = false)} />
 <OptionsModal
@@ -330,6 +608,7 @@
     height: 168px;
   }
 
+  /* ── Drop Zone ── */
   .drop {
     width: 100%;
     min-height: 168px;
@@ -342,14 +621,9 @@
     border-radius: 24px;
     border: 4px dashed rgba(147, 51, 234, 0.4);
     background: rgba(255, 255, 255, 0.45);
-    transition:
-      border-color 0.2s ease,
-      background 0.2s ease,
-      transform 0.15s ease;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
   }
-  .drop:hover {
-    border-color: rgba(147, 51, 234, 0.7);
-  }
+  .drop:hover { border-color: rgba(147, 51, 234, 0.7); }
   .drop-over {
     border-color: #9333ea;
     background: rgba(244, 114, 182, 0.12);
@@ -371,20 +645,12 @@
     background-size: 40px 40px;
     animation: progress-stripes 1.2s linear infinite;
   }
-
   @keyframes progress-stripes {
     from { background-position: 40px 0; }
     to { background-position: 0 0; }
   }
-  .drop-text {
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: #2a2233;
-  }
-  .drop-sub {
-    font-size: 0.85rem;
-    color: #8b8194;
-  }
+  .drop-text { font-size: 1.25rem; font-weight: 800; color: #2a2233; }
+  .drop-sub { font-size: 0.85rem; color: #8b8194; }
 
   .dl-btn {
     width: 100%;
@@ -399,35 +665,367 @@
     box-shadow: 4px 4px 0px 0px #000;
     transition: transform 0.1s ease, box-shadow 0.1s ease;
   }
-  .dl-btn:hover {
-    transform: translate(-2px, -2px);
+  .dl-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0px 0px #000; }
+  .dl-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0px 0px #000; }
+
+  /* ── Progress Card ── */
+  .progress-card {
+    width: 100%;
+    border-radius: 20px;
+    border: 4px solid #000;
+    background: #fff;
     box-shadow: 6px 6px 0px 0px #000;
+    padding: 1.25rem;
+    animation: card-in 0.35s ease-out;
   }
-  .dl-btn:active {
-    transform: translate(2px, 2px);
-    box-shadow: 2px 2px 0px 0px #000;
+  .progress-header {
+    font-size: 0.7rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #7c3aed;
+    margin-bottom: 0.75rem;
+  }
+  .steps-list { display: flex; flex-direction: column; gap: 0.5rem; }
+  .step-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: 12px;
+    transition: background 0.2s ease;
+    opacity: 0;
+    transform: translateX(-6px);
+    animation: step-enter 0.35s ease-out forwards;
+    animation-delay: var(--step-delay, 0s);
+  }
+  @keyframes step-enter {
+    from { opacity: 0; transform: translateX(-6px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .step-active {
+    background: rgba(124, 58, 237, 0.06);
+  }
+  .step-icon {
+    flex-shrink: 0;
+    width: 1.4rem;
+    text-align: center;
+    font-weight: 900;
+    font-size: 0.85rem;
+    padding-top: 0.05rem;
+  }
+  .step-done .step-icon { color: #16a34a; }
+  .step-active .step-icon {
+    color: #7c3aed;
+    animation: pulse-dot 0.8s ease-in-out infinite;
+  }
+  .step-pending .step-icon { color: #d1d5db; }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  .step-text { display: flex; flex-direction: column; gap: 0.1rem; }
+  .step-label { font-size: 0.82rem; font-weight: 700; color: #1f2937; }
+  .step-pending .step-label { color: #9ca3af; }
+  .step-detail {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: #6b7280;
+  }
+  .fp-preview {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 2px dashed rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    animation: fade-in 0.4s ease-out;
+  }
+  .fp-preview-label {
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #6b7280;
+  }
+  .fp-preview-hex {
+    font-family: "SF Mono", "Fira Code", monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #1f2937;
+    background: #f3f4f6;
+    padding: 0.3rem 0.5rem;
+    border-radius: 8px;
+    word-break: break-all;
   }
 
+  /* ── Key Ceremony ── */
+  .ceremony-card {
+    width: 100%;
+    border-radius: 20px;
+    border: 4px solid #000;
+    background: linear-gradient(135deg, #f3e8ff, #fdf4ff);
+    box-shadow: 6px 6px 0px 0px #000;
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.85rem;
+    animation: card-in 0.4s ease-out;
+  }
+  .ceremony-icon { font-size: 2.5rem; }
+  .ceremony-title {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: #1f2937;
+    text-align: center;
+  }
+  .ceremony-passphrase {
+    width: 100%;
+    background: #fff;
+    border: 3px solid #000;
+    border-radius: 14px;
+    padding: 0.75rem 1rem;
+    text-align: center;
+    box-shadow: 3px 3px 0px 0px #000;
+  }
+  .ceremony-warning {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #b91c1c;
+    text-align: center;
+    line-height: 1.5;
+    max-width: 28ch;
+  }
+  .ceremony-copy-btn {
+    width: 100%;
+    border-radius: 14px;
+    border: 3px solid #000;
+    background: #c084fc;
+    padding: 0.7rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #1f2937;
+    box-shadow: 3px 3px 0px 0px #000;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+  }
+  .ceremony-copy-btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0px 0px #000; }
+  .ceremony-copy-btn:active { transform: translate(1px, 1px); box-shadow: 2px 2px 0px 0px #000; }
+  .ceremony-confirm-btn {
+    width: 100%;
+    border-radius: 14px;
+    border: 3px solid #000;
+    background: #a855f7;
+    padding: 0.7rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 1px 1px 0px #000;
+    box-shadow: 3px 3px 0px 0px #000;
+    transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.2s ease;
+  }
+  .ceremony-confirm-btn:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 4px 4px 0px 0px #000; }
+  .ceremony-confirm-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    background: #d1d5db;
+    border-color: #9ca3af;
+    color: #6b7280;
+    text-shadow: none;
+  }
+
+  /* ── Security Receipt ── */
+  .receipt-card {
+    width: 100%;
+    border-radius: 20px;
+    border: 4px solid #000;
+    background: #fff;
+    box-shadow: 6px 6px 0px 0px #000;
+    padding: 1.25rem;
+    animation: card-in 0.4s ease-out;
+  }
+  .receipt-header {
+    font-size: 0.7rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #7c3aed;
+    margin-bottom: 0.75rem;
+  }
+  .receipt-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .receipt-cell {
+    background: #f9fafb;
+    border: 2px solid #000;
+    border-radius: 10px;
+    padding: 0.45rem 0.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+  .receipt-label {
+    font-size: 0.6rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #6b7280;
+    letter-spacing: 0.05em;
+  }
+  .receipt-value {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #1f2937;
+  }
+  .fingerprint-box {
+    background: #f3e8ff;
+    border: 2px solid #000;
+    border-radius: 12px;
+    padding: 0.65rem;
+  }
+  .fingerprint-hex {
+    font-family: "SF Mono", "Fira Code", monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: #1f2937;
+    word-break: break-all;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    padding: 0.4rem 0.5rem;
+    margin-top: 0.25rem;
+    user-select: all;
+  }
+  .fingerprint-note {
+    font-size: 0.6rem;
+    font-weight: 600;
+    color: #6b7280;
+    margin-top: 0.35rem;
+    line-height: 1.4;
+  }
+  .passphrase-display {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #f3e8ff;
+    border: 2px solid #000;
+    border-radius: 10px;
+    padding: 0.45rem 0.6rem;
+    margin-top: 0.2rem;
+  }
+  .copy-key-btn {
+    flex-shrink: 0;
+    border-radius: 8px;
+    border: 2px solid #000;
+    background: #c084fc;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #1f2937;
+    box-shadow: 2px 2px 0px 0px #000;
+  }
+  .copy-key-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0px 0px #000; }
+  .link-input {
+    flex: 1;
+    font-family: "SF Mono", "Fira Code", monospace;
+    font-size: 0.65rem;
+    padding: 0.5rem 0.6rem;
+    border: 2px solid #000;
+    border-radius: 10px;
+    background: #f9fafb;
+    user-select: all;
+  }
+  .warning-text {
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: #b91c1c;
+    margin-top: 0.6rem;
+    line-height: 1.4;
+  }
+
+  .verify-section {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 2px dashed rgba(0, 0, 0, 0.1);
+  }
+  .verify-btn {
+    width: 100%;
+    border-radius: 12px;
+    border: 3px solid #000;
+    background: #f3f4f6;
+    padding: 0.6rem 1rem;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #1f2937;
+    box-shadow: 3px 3px 0px 0px #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+  }
+  .verify-btn:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 4px 4px 0px 0px #000; }
+  .verify-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .verify-hint {
+    font-size: 0.6rem;
+    font-weight: 600;
+    color: #6b7280;
+    text-align: center;
+    margin-top: 0.35rem;
+    line-height: 1.4;
+  }
+  .verify-pass {
+    width: 100%;
+    border-radius: 12px;
+    border: 3px solid #16a34a;
+    background: #f0fdf4;
+    padding: 0.65rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #15803d;
+    text-align: center;
+    animation: pop-in 0.35s ease-out;
+  }
+  .verify-fail {
+    width: 100%;
+    border-radius: 12px;
+    border: 3px solid #dc2626;
+    background: #fef2f2;
+    padding: 0.65rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #b91c1c;
+    text-align: center;
+    line-height: 1.4;
+  }
+  .spinner {
+    display: inline-block;
+    width: 0.9rem;
+    height: 0.9rem;
+    border: 2px solid #d1d5db;
+    border-top-color: #7c3aed;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* ── Shared ── */
   .copy-btn {
     flex-shrink: 0;
-    border-radius: 12px;
+    border-radius: 10px;
     border: 2px solid #000;
     background: #f43f5e;
-    padding: 0.5rem 1.2rem;
-    font-size: 0.85rem;
+    padding: 0.5rem 1.1rem;
+    font-size: 0.8rem;
     font-weight: 800;
     color: #fff;
     box-shadow: 2px 2px 0px 0px #000;
     transition: transform 0.1s ease, box-shadow 0.1s ease;
   }
-  .copy-btn:hover {
-    transform: translate(-1px, -1px);
-    box-shadow: 3px 3px 0px 0px #000;
-  }
-  .copy-btn:active {
-    transform: translate(1px, 1px);
-    box-shadow: 1px 1px 0px 0px #000;
-  }
+  .copy-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0px 0px #000; }
+  .copy-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0px 0px #000; }
 
   .sr-only {
     position: absolute;
@@ -439,5 +1037,18 @@
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
+  }
+
+  @keyframes card-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
   }
 </style>

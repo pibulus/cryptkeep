@@ -1,4 +1,4 @@
-// DrShrink shared lib — theme store + applyTheme
+// cryptkeep shared lib — theme store + applyTheme
 import { writable } from "svelte/store";
 import { browser } from "$app/environment";
 import { THEMES, DEFAULT_THEME, STORAGE_KEYS } from "./constants.js";

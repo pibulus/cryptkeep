@@ -1,26 +1,70 @@
 <script>
-  // Shared modal shell for cryptkeep — consistent behavior (Esc + backdrop + ×
-  // close, focus trap-ish, fadeUp), keeping the gothic neo-brutalist look
-  // (chunky border + hard shadow). Pass a `surface` color for per-modal tint.
-  import { createEventDispatcher } from "svelte";
+  import { createEventDispatcher, tick } from "svelte";
 
   export let open = false;
   export let title = "";
-  export let surface = "#fbf7ff"; // modal-box fill; each modal can override
+  export let surface = "#fbf7ff";
 
   const dispatch = createEventDispatcher();
-  const close = () => dispatch("close");
+  let box;
+  let previousFocus;
+
+  $: if (open) {
+    trapFocus();
+  } else if (previousFocus) {
+    previousFocus.focus?.();
+    previousFocus = null;
+  }
+
+  function close() {
+    dispatch("close");
+  }
+
+  function trapFocus() {
+    requestAnimationFrame(async () => {
+      await tick();
+      if (!box || !open) return;
+      previousFocus = document.activeElement;
+      const focusable = box.querySelectorAll(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusable.length) focusable[0].focus();
+      else box.focus();
+    });
+  }
 
   function onKeydown(e) {
-    if (e.key === "Escape") close();
+    if (e.key === "Escape") {
+      e.preventDefault();
+      close();
+      return;
+    }
+    if (e.key === "Tab" && box) {
+      const focusable = Array.from(
+        box.querySelectorAll(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      );
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
   }
 </script>
 
 <svelte:window on:keydown={open ? onKeydown : undefined} />
 
 {#if open}
-  <div class="overlay" role="presentation" on:click={close}>
+  <div class="overlay" role="presentation" on:click={close} on:keydown={() => {}}>
     <div
+      bind:this={box}
       class="box"
       role="dialog"
       aria-modal="true"
@@ -28,7 +72,6 @@
       tabindex="-1"
       style="--surface: {surface}"
       on:click|stopPropagation
-      on:keydown|stopPropagation
     >
       <button class="x" on:click={close} aria-label="Close">✕</button>
       <div class="body">

@@ -11,7 +11,7 @@
     "dev": "vite dev --port 3005 --host",
     "build": "vite build",
     "preview": "vite preview",
-    "prepare": "svelte-kit sync || echo ''",
+    "prepare": "svelte-kit sync",
     "format": "prettier --write .",
     "lint": "prettier --check . && eslint .",
     "check": "svelte-check --tsconfig ./jsconfig.json"
@@ -39,7 +39,6 @@
     "vite": "^6.0.0"
   },
   "dependencies": {
-    "daisyui": "^4.12.23",
-    "fflate": "0.8.3"
+    "daisyui": "^4.12.23"
   }
 }

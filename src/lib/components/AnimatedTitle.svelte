@@ -1,7 +1,7 @@
 <script>
   import { AppSuffix } from "$lib/components/ui";
 
-  export let title = "DrShrink";
+  export let title = "cryptkeep";
   export let subtitle = "Drop a file in, get a smaller one out. No settings, no fuss.";
   export let showAppSuffix = true;
 

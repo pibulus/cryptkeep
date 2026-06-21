@@ -10,7 +10,6 @@ export { mascotState } from "./mascotState.js";
 // Export the main theme store instance and related functions/values
 export {
   theme,
-  cssVariables,
   setTheme,
   getThemeColor,
   FALLBACK_THEME,

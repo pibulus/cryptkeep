@@ -9,7 +9,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        // DrShrink brain palette — purple → pink
+        // cryptkeep palette — purple → pink
         primary: "#9333ea",
         secondary: "#f472b6",
         accent: "#c026d3",
@@ -35,7 +35,7 @@ export default {
   daisyui: {
     themes: [
       {
-        drshrink: {
+        cryptkeep: {
           primary: "#9333ea",
           secondary: "#f472b6",
           accent: "#c026d3",

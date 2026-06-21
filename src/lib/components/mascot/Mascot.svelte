@@ -18,9 +18,9 @@
 
 	const dispatch = createEventDispatcher();
 
-	// Sustained "engaged" state (was isRecording). DrShrink: compressing in progress.
+	// Sustained "engaged" state (was isRecording). cryptkeep: decrypt in progress.
 	export let active = false;
-	// Transient "working" state (was isProcessing). DrShrink: encoding step running.
+	// Transient "working" state (was isProcessing). cryptkeep: encrypt/upload step running.
 	export let busy = false;
 	// Pauses all animation (was the appActive coupling). App drives blur/offscreen.
 	export let paused = false;
@@ -182,7 +182,7 @@
 	}
 
 	// Trigger a reaction blink burst. `intensity` scales the effect (was textLength).
-	// DrShrink: react(bytesSaved); ZipList: react(itemsAdded).
+	// cryptkeep: react(fileSize); ZipList: react(itemsAdded).
 	export function react(intensity = 0) {
 		blinkService.reactToTranscript({ leftEye, rightEye }, intensity);
 	}
@@ -501,53 +501,6 @@
 	/* Apply grow animation only on initial load with a separate class */
 	:global(.initial-load) .mascot-layer {
 		animation: grow-mascot var(--mascot-grow-duration, 2s) cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-	}
-
-	/* Dynamically apply animation durations from config */
-	.mascot-svg.theme-peach .mascot-shape {
-		animation-duration: var(--mascot-shimmer-duration, 5s), var(--mascot-peach-flow-duration, 9s);
-		animation-timing-function:
-			var(--mascot-shimmer-ease, ease-in-out),
-			var(--mascot-peach-flow-ease, cubic-bezier(0.4, 0, 0.6, 1));
-	}
-
-	.mascot-svg.theme-mint .mascot-shape {
-		animation-duration: var(--mascot-shimmer-duration, 6s), var(--mascot-mint-flow-duration, 10s);
-		animation-timing-function:
-			var(--mascot-shimmer-ease, ease-in-out),
-			var(--mascot-mint-flow-ease, cubic-bezier(0.4, 0, 0.6, 1));
-	}
-
-	.mascot-svg.theme-bubblegum .mascot-shape {
-		animation-duration:
-			var(--mascot-shimmer-duration, 7s), var(--mascot-bubblegum-flow-duration, 12s);
-		animation-timing-function:
-			var(--mascot-shimmer-ease, ease-in-out),
-			var(--mascot-bubblegum-flow-ease, cubic-bezier(0.4, 0, 0.6, 1));
-	}
-
-	.mascot-svg.theme-rainbow .mascot-shape {
-		animation-duration: var(--mascot-rainbow-flow-duration, 9s);
-		animation-timing-function: var(--mascot-rainbow-flow-ease, cubic-bezier(0.4, 0, 0.6, 1));
-	}
-
-	/* Debug mode styles */
-	.mascot-svg.debug-animation {
-		border: 1px dashed rgba(255, 0, 0, 0.5);
-	}
-
-	.mascot-svg.debug-animation .mascot-shape {
-		outline: 1px dotted rgba(0, 255, 0, 0.5);
-	}
-
-	.mascot-svg.debug-animation .mascot-eye {
-		outline: 1px dotted rgba(0, 0, 255, 0.5);
-	}
-
-	/* Slow down animations in debug mode for easier inspection */
-	.mascot-svg.debug-animation .mascot-shape {
-		animation-duration:
-			calc(var(--mascot-shimmer-duration, 5s) * 2), calc(var(--mascot-peach-flow-duration, 9s) * 2) !important;
 	}
 
 	/* Animation state control */

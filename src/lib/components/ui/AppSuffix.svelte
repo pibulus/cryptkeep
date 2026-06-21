@@ -52,22 +52,21 @@
     position: relative;
     transform-origin: center;
     padding: 0.1em 0;
-    /* default: DrShrink purple→pink; theme overrides below */
+    /* default: cryptkeep gothic purple→pink; theme overrides below */
     background-image: linear-gradient(to bottom right, #9333ea, #f472b6);
   }
 
-  /* Theme-specific gradients (data-theme on <html>) */
-  :global(html[data-theme="warm"]) .app-text {
-    background-image: linear-gradient(to bottom right, #ff8159, #ffb86b);
+  :global(html[data-theme="gothic"]) .app-text {
+    background-image: linear-gradient(to bottom right, #7c3aed, #db2777);
   }
-  :global(html[data-theme="cool"]) .app-text {
-    background-image: linear-gradient(to bottom right, #22d3ed, #4ade80);
+  :global(html[data-theme="moss"]) .app-text {
+    background-image: linear-gradient(to bottom right, #15803d, #4d7c0f);
   }
-  :global(html[data-theme="vibrant"]) .app-text {
-    background-image: linear-gradient(to bottom right, #9333ea, #f472b6);
+  :global(html[data-theme="crypt"]) .app-text {
+    background-image: linear-gradient(to bottom right, #27272a, #eab308);
   }
-  :global(html[data-theme="minimal"]) .app-text {
-    background-image: linear-gradient(to bottom right, #6b6b6b, #9b9b9b);
+  :global(html[data-theme="cyberpunk"]) .app-text {
+    background-image: linear-gradient(to bottom right, #e11d48, #f59e0b);
   }
 
   .app-suffix:hover .app-text {

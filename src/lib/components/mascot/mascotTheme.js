@@ -17,7 +17,7 @@
  *     shadowColor, shadowColorBright, shadowColorBrightest, [shadowColorBrighter, ...]
  *   }
  */
-import { writable, derived } from "svelte/store";
+import { writable } from "svelte/store";
 import { browser } from "$app/environment";
 import { gradientAnimations, shapeAnimations } from "./gradientConfig";
 import { WOBBLE_CONFIG, SPECIAL_CONFIG } from "./animationConfig";
@@ -28,23 +28,23 @@ import { rebuildGradientDefs } from "./gradients";
 // these wholesale with defineMascotThemes(), or keep them as a starting point.
 // ───────────────────────────────────────────────────────────────────────────
 const DEFAULT_PALETTES = {
-  peach: {
-    start: "#ff60e0",
-    startBright: "#ff4aed",
-    mid1: "#ff82ca",
-    mid1Bright: "#ff70d6",
-    mid2: "#ff9a85",
-    mid2Bright: "#ff8890",
-    mid3: "#ffb060",
-    mid3Bright: "#ffa550",
-    end: "#ffcf40",
-    endBright: "#ffdf30",
-    glowPrimary: "rgba(255, 80, 150, 1)",
-    glowSecondary: "rgba(255, 150, 100, 0.9)",
-    glowTertiary: "rgba(255, 240, 200, 0.8)",
-    shadowColor: "rgba(255, 180, 140, 0.3)",
-    shadowColorBright: "rgba(255, 190, 170, 0.4)",
-    shadowColorBrightest: "rgba(255, 210, 200, 0.5)",
+  gothic: {
+    start: "#e9d5ff",
+    startBright: "#c084fc",
+    mid1: "#f3e8ff",
+    mid1Bright: "#e9d5ff",
+    mid2: "#fbcfe8",
+    mid2Bright: "#f472b6",
+    mid3: "#fae8ff",
+    mid3Bright: "#f5d0fe",
+    end: "#fdf4ff",
+    endBright: "#fae8ff",
+    glowPrimary: "rgba(233,213,255,1)",
+    glowSecondary: "rgba(251,207,232,0.9)",
+    glowTertiary: "rgba(253,244,255,0.8)",
+    shadowColor: "rgba(233,213,255,0.3)",
+    shadowColorBright: "rgba(251,207,232,0.4)",
+    shadowColorBrightest: "rgba(253,244,255,0.5)",
   },
 };
 
@@ -229,11 +229,6 @@ export function generateAllThemeCssVariables() {
   );
 }
 
-const cssVariables = derived(
-  theme,
-  ($theme) =>
-    `${generateThemeCssVariables($theme)}${getGlobalAnimationVariables()}`,
-);
 
 /**
  * Inject all theme CSS vars into a <style> in the document head. Call once on
@@ -266,4 +261,4 @@ function getThemeColor(themeName, position, bright = false) {
   return colors[colorKey] || null;
 }
 
-export { theme, cssVariables, getThemeColor };
+export { theme, getThemeColor };
