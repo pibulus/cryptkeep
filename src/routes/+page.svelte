@@ -357,14 +357,20 @@
          RETRIEVAL VIEW
          ================================================================ -->
     {#if isRetrieving}
-      <AnimatedTitle title="cryptkeep" subtitle="Encrypted file detected. Click the mascot or button below to decrypt and download it." />
+      <AnimatedTitle title="cryptkeep" subtitle="An encrypted file waits. Click below to unlock and download it." />
 
-      <button class="dl-btn" disabled={busy} on:click={handleDownload}>
-        {#if busy}{busyLabel}{:else}Decrypt & Download File{/if}
-      </button>
+      <div class="retrieval-card">
+        <div class="retrieval-icon">🔓</div>
+        <p class="retrieval-hint">
+          The key is in the link. Decryption happens here, in your browser. Nothing leaves.
+        </p>
+        <button class="dl-btn" disabled={busy} on:click={handleDownload}>
+          {#if busy}{busyLabel}{:else}Decrypt & Download{/if}
+        </button>
+      </div>
 
-      <button class="text-xs font-bold text-gray-500 hover:text-black underline mt-2" on:click={clearSession}>
-        Upload another file
+      <button class="reset-btn" on:click={clearSession}>
+        Lock another file instead
       </button>
 
     <!-- ================================================================
@@ -376,9 +382,8 @@
         subtitle="Your file is locked and stored. The key lives only in the link below — lose it and it's gone forever."
       />
 
-      <!-- Security Receipt Card -->
       <div class="receipt-card">
-        <div class="receipt-header">🪦 your receipt</div>
+        <div class="receipt-header">your receipt</div>
 
         <div class="receipt-grid">
           <div class="receipt-cell">
@@ -401,25 +406,22 @@
           {/if}
         </div>
 
-        <!-- Fingerprint -->
         <div class="fingerprint-box">
           <span class="receipt-label">Ciphertext Fingerprint (SHA-256)</span>
           <p class="fingerprint-hex">{fingerprint}</p>
           <p class="fingerprint-note">The lock's fingerprint. Screenshot this. Only your key reverses it.</p>
         </div>
 
-        <!-- Passphrase -->
         <div class="mt-4">
           <span class="receipt-label">Your Passphrase</span>
           <div class="passphrase-display">
-            <span class="font-mono font-bold text-base select-all">{passphrase}</span>
+            <span class="font-mono font-bold text-base select-all flex-1 break-all">{passphrase}</span>
             <button class="copy-key-btn" on:click={copyKey}>
               {copied ? "Copied!" : "Copy"}
             </button>
           </div>
         </div>
 
-        <!-- Vault Link -->
         <div class="mt-4">
           <span class="receipt-label">Vault Link</span>
           <div class="flex gap-2 mt-1">
@@ -434,32 +436,41 @@
           The passphrase is never stored on the server. Lose the link or key, and your file stays in the ground.
         </p>
 
-        <!-- Verify button -->
+        <div class="qr-section">
+          <p class="qr-label">Scan to download on mobile</p>
+          <img
+            src={`https://qrbuddy.app/render-qr?d=${encodeURIComponent(secureLink)}&s=sunset&size=256`}
+            alt="QR code linking to your encrypted file"
+            class="qr-img"
+            loading="lazy"
+          />
+        </div>
+
         <div class="verify-section">
           {#if verified === null}
             <button class="verify-btn" disabled={verifying} on:click={verifyDecryption}>
               {#if verifying}
                 <span class="spinner mr-2"></span>
-                Verifying…
+                Testing…
               {:else}
-                🔍 Test decryption — verify your file decrypts correctly
+                Don't trust it? Prove it to yourself.
               {/if}
             </button>
             <p class="verify-hint">Fetches the blob back and decrypts it locally. Nothing exposed to the server.</p>
           {:else if verified}
             <div class="verify-pass">
-              ✅ Verified — your file decrypts perfectly
+              ✓ Verified — your file decrypts perfectly
             </div>
           {:else}
             <div class="verify-fail">
-              ❌ Verification failed — the decrypted data didn't match. Your passphrase may have changed or the file was corrupted.
+              ✗ Verification failed — the decrypted data didn't match. Your passphrase may have changed or the file was corrupted.
             </div>
           {/if}
         </div>
       </div>
 
-      <button class="text-sm font-extrabold text-gray-600 hover:text-black underline block text-center w-full mt-4" on:click={clearSession}>
-        Upload another file
+      <button class="reset-btn" on:click={clearSession}>
+        Lock another file
       </button>
 
     <!-- ================================================================
@@ -472,7 +483,7 @@
       />
 
       <div class="ceremony-card">
-        <div class="ceremony-icon">🪦</div>
+        <div class="ceremony-icon">R.I.P.</div>
         <h2 class="ceremony-title">The grave is dug. Only this key opens it.</h2>
 
         <div class="ceremony-passphrase">
@@ -551,7 +562,7 @@
          DEFAULT — Drop zone
          ================================================================ -->
     {:else}
-      <AnimatedTitle title="cryptkeep" subtitle="Drop a file here to encrypt it on-the-fly and save it on the server. Zero-knowledge local vault." />
+      <AnimatedTitle title="cryptkeep" subtitle="Drop a file. It gets locked in your browser before it leaves. The key stays with you." />
 
       <label
         for="file-input"
@@ -572,8 +583,8 @@
         {#if busy}
           <span class="drop-text">{busyLabel}</span>
         {:else}
-          <span class="drop-text">Drop file to encrypt</span>
-          <span class="drop-sub">Single file vault · client-side AES-256</span>
+          <span class="drop-text">Drop a file to lock it</span>
+          <span class="drop-sub">AES-256 in your browser. Key never leaves.</span>
         {/if}
       </label>
     {/if}
@@ -772,7 +783,18 @@
     gap: 0.85rem;
     animation: card-in 0.4s ease-out;
   }
-  .ceremony-icon { font-size: 2.5rem; }
+  .ceremony-icon {
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    color: #1f2937;
+    background: #fff;
+    border: 3px solid #000;
+    border-radius: 12px;
+    padding: 0.3rem 0.8rem;
+    box-shadow: 2px 2px 0px 0px #000;
+  }
   .ceremony-title {
     font-size: 1.2rem;
     font-weight: 900;
@@ -944,6 +966,78 @@
     line-height: 1.4;
   }
 
+  /* ── QR Section ── */
+  .qr-section {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 2px dashed rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .qr-label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #6b7280;
+    text-align: center;
+  }
+  .qr-img {
+    width: 140px;
+    height: 140px;
+    border: 3px solid #000;
+    border-radius: 14px;
+    box-shadow: 3px 3px 0px 0px #000;
+  }
+
+  /* ── Reset / "Lock another" button ── */
+  .reset-btn {
+    width: 100%;
+    border-radius: 14px;
+    border: 3px solid #000;
+    background: #f3f4f6;
+    padding: 0.6rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #4b5563;
+    box-shadow: 3px 3px 0px 0px #000;
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+  }
+  .reset-btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px 0px #000;
+    background: #e5e7eb;
+    color: #1f2937;
+  }
+  .reset-btn:active { transform: translate(1px, 1px); box-shadow: 2px 2px 0px 0px #000; }
+
+  /* ── Retrieval Card ── */
+  .retrieval-card {
+    width: 100%;
+    border-radius: 20px;
+    border: 4px solid #000;
+    background: #fff;
+    box-shadow: 6px 6px 0px 0px #000;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    animation: card-in 0.4s ease-out;
+  }
+  .retrieval-icon {
+    font-size: 2rem;
+    line-height: 1;
+  }
+  .retrieval-hint {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #6b7280;
+    text-align: center;
+    line-height: 1.5;
+    max-width: 28ch;
+  }
+
   .verify-section {
     margin-top: 0.75rem;
     padding-top: 0.75rem;
@@ -951,21 +1045,26 @@
   }
   .verify-btn {
     width: 100%;
-    border-radius: 12px;
-    border: 3px solid #000;
-    background: #f3f4f6;
-    padding: 0.6rem 1rem;
+    border-radius: 14px;
+    border: 3px dashed #000;
+    background: transparent;
+    padding: 0.65rem 1rem;
     font-size: 0.8rem;
     font-weight: 800;
-    color: #1f2937;
-    box-shadow: 3px 3px 0px 0px #000;
+    color: #4b5563;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease, border-style 0.15s ease;
   }
-  .verify-btn:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 4px 4px 0px 0px #000; }
-  .verify-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .verify-btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px 0px #000;
+    background: #f3e8ff;
+    border-style: solid;
+    color: #1f2937;
+  }
+  .verify-btn:disabled { opacity: 0.55; cursor: not-allowed; }
   .verify-hint {
     font-size: 0.6rem;
     font-weight: 600;
@@ -1050,5 +1149,33 @@
   @keyframes pop-in {
     from { opacity: 0; transform: scale(0.95); }
     to { opacity: 1; transform: scale(1); }
+  }
+
+  /* ── Mobile ── */
+  @media (max-width: 480px) {
+    .receipt-grid {
+      grid-template-columns: 1fr;
+    }
+    .fingerprint-hex {
+      font-size: 0.58rem;
+      padding: 0.3rem 0.4rem;
+    }
+    .ceremony-passphrase {
+      padding: 0.55rem 0.75rem;
+    }
+    .ceremony-icon {
+      font-size: 1.4rem;
+      padding: 0.2rem 0.6rem;
+    }
+    .qr-img {
+      width: 120px;
+      height: 120px;
+    }
+    .ceremony-card,
+    .receipt-card,
+    .progress-card,
+    .retrieval-card {
+      padding: 1rem;
+    }
   }
 </style>
