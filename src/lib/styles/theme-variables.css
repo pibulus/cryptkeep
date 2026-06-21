@@ -10,6 +10,11 @@
   --ds-accent-color: #db2777;
   --ds-footer-surface-rgb: 250, 245, 255;
   --app-suffix-gradient: linear-gradient(to bottom right, #7c3aed, #db2777);
+  /* footer tokens (defaults = gothic) — light theme, muted dark ink */
+  --footer-text-color: #5b4a6b;
+  --footer-heart-color: #db2777;
+  --footer-dot-color: #db2777;
+  --footer-border-color: rgba(124, 58, 237, 0.14);
 }
 
 html[data-theme="gothic"] {
@@ -20,6 +25,10 @@ html[data-theme="gothic"] {
   --ds-accent-color: #db2777;
   --ds-footer-surface-rgb: 250, 245, 255;
   --app-suffix-gradient: linear-gradient(to bottom right, #7c3aed, #db2777);
+  --footer-text-color: #5b4a6b;
+  --footer-heart-color: #db2777;
+  --footer-dot-color: #db2777;
+  --footer-border-color: rgba(124, 58, 237, 0.14);
 }
 
 html[data-theme="moss"] {
@@ -30,6 +39,10 @@ html[data-theme="moss"] {
   --ds-accent-color: #4d7c0f;
   --ds-footer-surface-rgb: 244, 251, 247;
   --app-suffix-gradient: linear-gradient(to bottom right, #15803d, #4d7c0f);
+  --footer-text-color: #3f5a47;
+  --footer-heart-color: #4d7c0f;
+  --footer-dot-color: #4d7c0f;
+  --footer-border-color: rgba(21, 128, 61, 0.14);
 }
 
 html[data-theme="crypt"] {
@@ -40,6 +53,11 @@ html[data-theme="crypt"] {
   --ds-accent-color: #eab308;
   --ds-footer-surface-rgb: 244, 244, 245;
   --app-suffix-gradient: linear-gradient(to bottom right, #27272a, #eab308);
+  /* crypt is a LIGHT theme (bg #f4f4f5, footer surface light) — keep dark muted ink */
+  --footer-text-color: #52525b;
+  --footer-heart-color: #ca8a04;
+  --footer-dot-color: #ca8a04;
+  --footer-border-color: rgba(39, 39, 42, 0.14);
 }
 
 html[data-theme="cyberpunk"] {
@@ -50,4 +68,8 @@ html[data-theme="cyberpunk"] {
   --ds-accent-color: #f59e0b;
   --ds-footer-surface-rgb: 255, 241, 242;
   --app-suffix-gradient: linear-gradient(to bottom right, #e11d48, #f59e0b);
+  --footer-text-color: #7a4a52;
+  --footer-heart-color: #e11d48;
+  --footer-dot-color: #d97706;
+  --footer-border-color: rgba(225, 29, 72, 0.14);
 }
