@@ -6,38 +6,49 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
+    <meta name="robots" content="index, follow" />
 
-    <!-- Icons (icon-192/512 + og-image generated once the mascot art is final) -->
+    <!-- Icons -->
     <link
       rel="icon"
       href="%sveltekit.assets%/favicon.svg"
       type="image/svg+xml"
     />
-    <link rel="apple-touch-icon" href="%sveltekit.assets%/icon-192.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="%sveltekit.assets%/favicon-32.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="%sveltekit.assets%/apple-touch-icon.png"
+    />
     <link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
 
     <!-- Primary meta -->
-    <title>cryptkeep — encrypt anything, zero-knowledge</title>
     <meta name="author" content="Pablo" />
     <meta name="application-name" content="cryptkeep" />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#faf5ff" />
     <link rel="canonical" href="https://cryptkeep.app/" />
-    <meta
-      name="description"
-      content="Encrypt a file in your browser with AES-256 and a memorable passphrase, then share a secure link. Zero-knowledge — the key never touches the server. Lose it and it's gone forever."
-    />
+
+    <!-- iOS PWA -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="cryptkeep" />
+    <meta property="og:locale" content="en_US" />
     <meta
       property="og:title"
       content="cryptkeep — encrypt anything, zero-knowledge"
     />
     <meta
       property="og:description"
-      content="AES-256 encrypt a file in your browser + a memorable passphrase. The key never touches the server. Lose it and it's gone forever."
+      content="AES-256 encrypt a file in your browser with a memorable passphrase. The key never touches the server. Lose it and it's gone forever."
     />
     <meta property="og:url" content="https://cryptkeep.app/" />
     <meta property="og:image" content="https://cryptkeep.app/og-image.png" />
@@ -55,6 +66,27 @@
       content="AES-256 encrypt in your browser. The key never touches the server."
     />
     <meta name="twitter:image" content="https://cryptkeep.app/og-image.png" />
+
+    <!-- JSON-LD structured data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "cryptkeep",
+        "url": "https://cryptkeep.app",
+        "description": "Encrypt a file in your browser with AES-256 and a memorable passphrase. Zero-knowledge — the key never touches the server.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "All",
+        "offers": {
+          "@type": "Offer",
+          "price": "0"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Pablo"
+        }
+      }
+    </script>
 
     %sveltekit.head%
   </head>

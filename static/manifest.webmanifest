@@ -6,6 +6,8 @@
   "display": "standalone",
   "background_color": "#faf5ff",
   "theme_color": "#faf5ff",
+  "lang": "en",
+  "categories": ["utilities", "security", "productivity"],
   "icons": [
     {
       "src": "/icon-192.png",
