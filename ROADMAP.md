@@ -87,3 +87,29 @@ trust core stays free or the promise rings hollow.
 Note: the About FAQ deliberately doesn't mention contributor yet —
 nothing gets promised in-product before checkout exists (voice law:
 no fake authority).
+
+## Payment port plan (emulate ZipList, connect holopass)
+
+The family already solved payments — ZipList's implementation is the
+donor (post-audit, hardened):
+
+1. **Copy the plumbing** from ziplist: `src/routes/api/contributor/*`
+   (checkout create + status poll), `src/routes/api/square/webhook`
+   (signature-gated, idempotent, fail-open-to-processing after capture),
+   `src/lib/server/contributor/licenseStore.js` + the atomic/locked
+   storage adapters, and the ContributorModal redeem flow.
+2. **Env via fleet only**: `CRYPTKEEP_EXTRA_ENV` in keys.env → Square
+   access token, location id, webhook signature key, plus
+   `CONTRIBUTOR_LICENSE_SECRET` (32+ chars — the 16-char placeholder
+   trap is documented in ziplist's audit). Square dashboard needs a
+   per-app payment link + webhook (Pablo-hands, not agent-hands).
+3. **Tier enforcement is already cheap**: TTL_DAYS / MAX_BYTES are env
+   knobs — make them license-aware per request (free: 14d/250MB,
+   contributor: 90d/1GB + expiry choices incl. burn-after-reading).
+4. **The holopass stamp**: contributor card seed = license-token hash
+   (TalkType's passportAvatar precedent). Cryptkeep's stamp on the
+   passport = the gravestone mascot with warden eyes. HoloCard's `badge`
+   slot takes the stamp; empty slots are the marketing.
+
+Sequencing: after the Pi redeploy + a few weeks of real usage. Payments
+before product-proof is backwards.
