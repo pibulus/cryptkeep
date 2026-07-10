@@ -229,7 +229,6 @@ export function generateAllThemeCssVariables() {
   );
 }
 
-
 /**
  * Inject all theme CSS vars into a <style> in the document head. Call once on
  * mount (e.g. from the root layout). Returns a no-op cleanup.

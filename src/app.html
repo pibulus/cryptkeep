@@ -10,11 +10,11 @@
 
     <!-- Prevent theme flash on load — sets data-theme before first paint -->
     <script>
-      (function(){
+      (function () {
         try {
           var t = localStorage.getItem("cryptkeep-theme");
           if (t) document.documentElement.setAttribute("data-theme", t);
-        } catch(e) {}
+        } catch (e) {}
       })();
     </script>
 
@@ -102,11 +102,34 @@
   </head>
   <body data-sveltekit-preload-data="hover">
     <noscript>
-      <div style="display:flex;align-items:center;justify-content:center;min-height:100dvh;padding:2rem;font-family:Inter,system-ui,sans-serif;background:#faf5ff;color:#2a2233;text-align:center">
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          min-height: 100dvh;
+          padding: 2rem;
+          font-family: Inter, system-ui, sans-serif;
+          background: #faf5ff;
+          color: #2a2233;
+          text-align: center;
+        "
+      >
         <div>
-          <h1 style="font-size:2rem;font-weight:900;margin-bottom:0.5rem">cryptkeep</h1>
-          <p style="font-size:1rem;line-height:1.5;max-width:28ch;margin:0 auto;color:#6b7280">
-            JavaScript is required. Encryption happens in your browser using the Web Crypto API.
+          <h1 style="font-size: 2rem; font-weight: 900; margin-bottom: 0.5rem">
+            cryptkeep
+          </h1>
+          <p
+            style="
+              font-size: 1rem;
+              line-height: 1.5;
+              max-width: 28ch;
+              margin: 0 auto;
+              color: #6b7280;
+            "
+          >
+            JavaScript is required. Encryption happens in your browser using the
+            Web Crypto API.
           </p>
         </div>
       </div>

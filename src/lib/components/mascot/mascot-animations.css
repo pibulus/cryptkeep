@@ -84,8 +84,15 @@
 }
 
 @keyframes recording-pulse {
-  0%, 100% { transform: scale(1); opacity: 0.95; }
-  50% { transform: scale(1.05); opacity: 1; }
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
 }
 
 .mascot-container.recording::before {
@@ -100,21 +107,42 @@
 }
 
 .mascot-container.recording.theme-gothic::before {
-  background: radial-gradient(circle, rgba(233, 213, 255, 0.36) 0%, transparent 72%);
+  background: radial-gradient(
+    circle,
+    rgba(233, 213, 255, 0.36) 0%,
+    transparent 72%
+  );
 }
 .mascot-container.recording.theme-moss::before {
-  background: radial-gradient(circle, rgba(209, 250, 229, 0.36) 0%, transparent 72%);
+  background: radial-gradient(
+    circle,
+    rgba(209, 250, 229, 0.36) 0%,
+    transparent 72%
+  );
 }
 .mascot-container.recording.theme-crypt::before {
-  background: radial-gradient(circle, rgba(244, 244, 245, 0.36) 0%, transparent 72%);
+  background: radial-gradient(
+    circle,
+    rgba(244, 244, 245, 0.36) 0%,
+    transparent 72%
+  );
 }
 .mascot-container.recording.theme-cyberpunk::before {
-  background: radial-gradient(circle, rgba(254, 202, 202, 0.36) 0%, transparent 72%);
+  background: radial-gradient(
+    circle,
+    rgba(254, 202, 202, 0.36) 0%,
+    transparent 72%
+  );
 }
 
 @keyframes recording-glow-fade {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 0.8; }
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.8;
+  }
 }
 
 /* ========================================
@@ -132,17 +160,34 @@
 }
 
 @keyframes mascot-wobble-left {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-6deg); }
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-6deg);
+  }
 }
 @keyframes mascot-wobble-right {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(6deg); }
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
 }
 @keyframes mascot-wobble-both {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(-6deg); }
-  75% { transform: rotate(6deg); }
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-6deg);
+  }
+  75% {
+    transform: rotate(6deg);
+  }
 }
 
 /* ========================================
@@ -163,9 +208,12 @@
 }
 
 /* Gentle ambient float for idle state */
-.mascot-container:not(.recording):not(.asleep):not(.waking-up):not(.initializing):not(.spin):not(.mascot-special-peek):not(.mascot-special-shimmy)
+.mascot-container:not(.recording):not(.asleep):not(.waking-up):not(
+    .initializing
+  ):not(.spin):not(.mascot-special-peek):not(.mascot-special-shimmy)
   .mascot-float-stage {
-  animation: mascot-idle-float var(--mascot-float-speed, 5.8s) ease-in-out infinite;
+  animation: mascot-idle-float var(--mascot-float-speed, 5.8s) ease-in-out
+    infinite;
   animation-delay: var(--mascot-float-delay, 0s);
 }
 
@@ -174,7 +222,8 @@
 }
 
 @keyframes mascot-idle-float {
-  0%, 100% {
+  0%,
+  100% {
     transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
   }
   35% {
@@ -198,29 +247,64 @@
 }
 
 @keyframes mascot-recording-float {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  50% { transform: translate3d(0, -4px, 0) rotate(0.25deg); }
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0) rotate(0.25deg);
+  }
 }
 
 @keyframes mascot-falling-asleep {
-  0% { transform: scaleY(1); }
-  40% { transform: scaleY(0.5); }
-  70% { transform: scaleY(0.3); }
-  100% { transform: scaleY(0.15); }
+  0% {
+    transform: scaleY(1);
+  }
+  40% {
+    transform: scaleY(0.5);
+  }
+  70% {
+    transform: scaleY(0.3);
+  }
+  100% {
+    transform: scaleY(0.15);
+  }
 }
 
 @keyframes mascot-wake-up-shake {
-  10%, 90% { transform: translate3d(-1px, 0, 0) scale(1.01) rotate(-0.5deg); }
-  20%, 80% { transform: translate3d(2px, 0, 0) scale(0.99) rotate(0.5deg); }
-  30%, 50%, 70% { transform: translate3d(-3px, 0, 0) scale(1.02) rotate(-0.8deg); }
-  40%, 60% { transform: translate3d(3px, 0, 0) scale(0.98) rotate(0.8deg); }
-  100% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  10%,
+  90% {
+    transform: translate3d(-1px, 0, 0) scale(1.01) rotate(-0.5deg);
+  }
+  20%,
+  80% {
+    transform: translate3d(2px, 0, 0) scale(0.99) rotate(0.5deg);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translate3d(-3px, 0, 0) scale(1.02) rotate(-0.8deg);
+  }
+  40%,
+  60% {
+    transform: translate3d(3px, 0, 0) scale(0.98) rotate(0.8deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
 }
 
 @keyframes mascot-wake-up-blink {
-  0%, 50% { transform: scaleY(0.05); }
-  70% { transform: scaleY(1.2); }
-  100% { transform: scaleY(1); }
+  0%,
+  50% {
+    transform: scaleY(0.05);
+  }
+  70% {
+    transform: scaleY(1.2);
+  }
+  100% {
+    transform: scaleY(1);
+  }
 }
 
 /* ========================================
@@ -232,10 +316,20 @@
 }
 
 @keyframes initial-appear {
-  0% { transform: scale(0) rotate(0deg); opacity: 0; }
-  40% { opacity: 1; }
-  70% { transform: scale(1.1) rotate(0deg); }
-  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  0% {
+    transform: scale(0) rotate(0deg);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  70% {
+    transform: scale(1.1) rotate(0deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
 }
 
 /* ========================================
@@ -251,8 +345,13 @@
 }
 
 @keyframes eye-blink {
-  0%, 100% { transform: scaleY(1); }
-  50% { transform: scaleY(0.1); }
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.1);
+  }
 }
 
 /* ========================================
@@ -264,8 +363,12 @@
 }
 
 @keyframes mascot-hover {
-  0% { transform: scale(1.005) translateY(0); }
-  100% { transform: scale(1.015) translateY(-3px); }
+  0% {
+    transform: scale(1.005) translateY(0);
+  }
+  100% {
+    transform: scale(1.015) translateY(-3px);
+  }
 }
 
 /* ========================================
@@ -289,24 +392,51 @@
 }
 
 @keyframes mascot-spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 @keyframes mascot-one-eye-pop {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  45% { transform: translate3d(-1px, -0.5px, 0) scale(1.28, 1.18); }
-  70% { transform: translate3d(0.5px, 0, 0) scale(0.96, 1.02); }
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  45% {
+    transform: translate3d(-1px, -0.5px, 0) scale(1.28, 1.18);
+  }
+  70% {
+    transform: translate3d(0.5px, 0, 0) scale(0.96, 1.02);
+  }
 }
 @keyframes mascot-one-eye-squint {
-  0%, 100% { transform: scaleY(1); }
-  45% { transform: scaleY(0.45); }
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  45% {
+    transform: scaleY(0.45);
+  }
 }
 @keyframes mascot-tiny-shimmy {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  18% { transform: translate3d(-2px, 0, 0) rotate(-1.3deg); }
-  36% { transform: translate3d(2px, -0.5px, 0) rotate(1.1deg); }
-  54% { transform: translate3d(-1px, 0.5px, 0) rotate(-0.7deg); }
-  72% { transform: translate3d(1px, 0, 0) rotate(0.4deg); }
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  18% {
+    transform: translate3d(-2px, 0, 0) rotate(-1.3deg);
+  }
+  36% {
+    transform: translate3d(2px, -0.5px, 0) rotate(1.1deg);
+  }
+  54% {
+    transform: translate3d(-1px, 0.5px, 0) rotate(-0.7deg);
+  }
+  72% {
+    transform: translate3d(1px, 0, 0) rotate(0.4deg);
+  }
 }
 
 .mascot-spin-pivot {

@@ -1,5 +1,6 @@
 <script>
   import { onMount } from "svelte";
+  import QRCode from "qrcode";
   import { Mascot } from "$lib/components/mascot";
   import PageLayout from "$lib/components/layout/PageLayout.svelte";
   import AnimatedTitle from "$lib/components/AnimatedTitle.svelte";
@@ -21,6 +22,7 @@
 
   // Upload success state
   let secureLink = "";
+  let qrDataUrl = "";
   let passphrase = "";
   let fileId = "";
   let ttlDays = null;
@@ -168,6 +170,12 @@
 
       // Build link with key in hash (never sent to server!)
       secureLink = `${window.location.origin}/#id=${fileId}&key=${passphrase}`;
+      // QR is drawn ON THIS DEVICE — the link holds the key, so it can
+      // never ride an <img src> to any server, ours included.
+      qrDataUrl = "";
+      QRCode.toDataURL(secureLink, { width: 256, margin: 1 })
+        .then((url) => (qrDataUrl = url))
+        .catch(() => (qrDataUrl = ""));
       copied = false;
 
       // Move to ceremony — user must acknowledge key before seeing link
@@ -307,6 +315,7 @@
   function clearSession() {
     window.location.hash = "";
     secureLink = "";
+    qrDataUrl = "";
     passphrase = "";
     fileId = "";
     isRetrieving = false;
@@ -347,6 +356,7 @@
         <Mascot
           bind:this={mascot}
           character="gravestone"
+          eyes="warden"
           accessory="sombrero"
           theme={$theme}
           gradientFlow={false}
@@ -358,6 +368,7 @@
         <Mascot
           bind:this={mascot}
           character="gravestone"
+          eyes="warden"
           accessory="none"
           theme={$theme}
           gradientFlow={false}
@@ -458,7 +469,7 @@
         <div class="qr-section">
           <p class="qr-label">Scan to download on mobile</p>
           <img
-            src={`https://qrbuddy.app/render-qr?d=${encodeURIComponent(secureLink)}&s=sunset&size=256`}
+            src={qrDataUrl}
             alt="QR code linking to your encrypted file"
             class="qr-img"
             loading="lazy"
