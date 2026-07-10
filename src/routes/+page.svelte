@@ -144,14 +144,12 @@
       encryptedSizeFmt = formatBytes(encBuf.byteLength);
       ciphertextPreview = bytesToHex(new Uint8Array(encBuf.slice(0, 8)));
 
-      // 4. Upload encrypted blob
+      // 4. Upload encrypted blob — raw body, streamed to disk server-side
       flowPhase = FLOW.UPLOADING;
-      const formData = new FormData();
-      formData.append("file", encryptedBlob, "encrypted.bin");
-
       const response = await fetch("/api/files", {
         method: "POST",
-        body: formData,
+        headers: { "content-type": "application/octet-stream" },
+        body: encryptedBlob,
       });
 
       if (!response.ok) {
@@ -241,6 +239,37 @@
   }
 
   // ── COPY KEY ──
+
+  function downloadKeyFile() {
+    const lines = [
+      "cryptkeep — key file",
+      "====================",
+      "",
+      `file        ${fileName} (${fileSizeFmt})`,
+      `locked      ${new Date().toISOString().slice(0, 10)}`,
+      ttlDays ? `expires     in ${ttlDays} days (auto-deletes)` : "",
+      "",
+      `vault link  ${secureLink}`,
+      `passphrase  ${passphrase}`,
+      "",
+      "fingerprint (SHA-256 of the ciphertext)",
+      fingerprint,
+      "",
+      "The key lives only in this file and wherever else you put it. The",
+      "server holds random bytes. Anyone with this link can open the file —",
+      "store it like a key, because it is one.",
+      "",
+    ].filter((l) => l !== null);
+    const blob = new Blob([lines.join("\n")], {
+      type: "text/plain;charset=utf-8",
+    });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `cryptkeep-key-${fileId.slice(0, 8)}.txt`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    mascot?.react(6);
+  }
 
   function copyKey() {
     navigator.clipboard.writeText(passphrase);
@@ -462,6 +491,13 @@
           </div>
         </div>
 
+        <div class="keyfile-row">
+          <button class="keyfile-btn" on:click={downloadKeyFile}>
+            Download key file
+          </button>
+          <span class="keyfile-hint">link + passphrase + fingerprint, as a file</span>
+        </div>
+
         <p class="warning-text">
           The passphrase is never stored on the server. Lose the link or key, and your file stays in the ground.{ttlDays ? ` Auto-deletes in ${ttlDays} days.` : ""}
         </p>
@@ -474,6 +510,15 @@
             class="qr-img"
             loading="lazy"
           />
+          {#if qrDataUrl}
+            <a
+              class="qr-save"
+              href={qrDataUrl}
+              download={`cryptkeep-qr-${fileId.slice(0, 8)}.png`}
+            >
+              Save QR
+            </a>
+          {/if}
         </div>
 
         <div class="verify-section">
@@ -1068,6 +1113,59 @@
     align-items: center;
     gap: 0.5rem;
   }
+  .keyfile-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .keyfile-btn {
+    background: var(--ck-accent, #9333ea);
+    border: none;
+    border-radius: 999px;
+    color: #ffffff;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.85rem;
+    min-height: 44px;
+    padding: 0.5rem 1.15rem;
+    transition: all 0.2s ease;
+  }
+
+  .keyfile-btn:hover,
+  .keyfile-btn:focus-visible {
+    transform: translateY(-1px);
+    filter: saturate(1.08) brightness(1.06);
+    outline: none;
+  }
+
+  .keyfile-hint {
+    font-size: 0.75rem;
+    color: rgba(70, 60, 90, 0.65);
+  }
+
+  .qr-save {
+    display: inline-block;
+    margin-top: 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: rgba(70, 60, 90, 0.75);
+    text-decoration: none;
+    padding: 0.4rem 0.8rem;
+    border-radius: 999px;
+    transition: all 0.2s ease;
+  }
+
+  .qr-save:hover,
+  .qr-save:focus-visible {
+    background: rgba(147, 51, 234, 0.1);
+    color: rgba(50, 40, 70, 0.95);
+    outline: none;
+  }
+
   .qr-label {
     font-size: 0.7rem;
     font-weight: 800;

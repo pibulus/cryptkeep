@@ -78,9 +78,6 @@ export async function POST({ request }) {
   }
 
   const contentType = request.headers.get("content-type") || "";
-  if (!contentType.includes("multipart/form-data")) {
-    return error(400, "Expected multipart upload");
-  }
 
   // Reject oversized uploads early when the client declares a length.
   const declared = Number(request.headers.get("content-length") || 0);
@@ -91,31 +88,60 @@ export async function POST({ request }) {
     );
   }
 
-  const formData = await request.formData();
-  const file = formData.get("file");
-  if (!file || typeof file.stream !== "function") {
-    return error(400, "No file uploaded");
-  }
-  if (file.size > MAX_BYTES) {
-    return error(
-      413,
-      `File too large (max ${Math.round(MAX_BYTES / 1024 / 1024)} MB)`,
-    );
+  // Two upload shapes:
+  // - application/octet-stream (current client): the raw encrypted blob,
+  //   streamed straight to disk — the Pi never holds the file in RAM.
+  // - multipart/form-data (legacy clients): parsed via formData(), which
+  //   buffers in memory — kept for compatibility, bounded by MAX_BYTES.
+  let sourceStream;
+  let knownSize = null;
+
+  if (contentType.includes("application/octet-stream")) {
+    if (!request.body) return error(400, "No file uploaded");
+    sourceStream = Readable.fromWeb(request.body);
+  } else if (contentType.includes("multipart/form-data")) {
+    const formData = await request.formData();
+    const file = formData.get("file");
+    if (!file || typeof file.stream !== "function") {
+      return error(400, "No file uploaded");
+    }
+    if (file.size > MAX_BYTES) {
+      return error(
+        413,
+        `File too large (max ${Math.round(MAX_BYTES / 1024 / 1024)} MB)`,
+      );
+    }
+    knownSize = file.size;
+    sourceStream = Readable.fromWeb(file.stream());
+  } else {
+    return error(400, "Expected an encrypted blob upload");
   }
 
   const id = crypto.randomUUID();
   const dest = blobPath(id);
 
   try {
-    // Stream the (already-encrypted) blob to disk — no whole-file buffering.
-    await pipeline(Readable.fromWeb(file.stream()), fs.createWriteStream(dest));
+    // Stream to disk with a running byte count — a client that lies about
+    // (or omits) content-length still can't exceed MAX_BYTES.
+    let written = 0;
+    const counter = new (await import("stream")).Transform({
+      transform(chunk, _enc, cb) {
+        written += chunk.length;
+        if (written > MAX_BYTES) {
+          cb(Object.assign(new Error("too_large"), { code: "CK_TOO_LARGE" }));
+          return;
+        }
+        cb(null, chunk);
+      },
+    });
+    await pipeline(sourceStream, counter, fs.createWriteStream(dest));
 
     const now = Date.now();
     await fsp.writeFile(
       metaPath(id),
       JSON.stringify({
         id,
-        size: file.size,
+        size: knownSize ?? written,
         createdAt: now,
         expiresAt: now + TTL_MS,
       }),
@@ -131,6 +157,12 @@ export async function POST({ request }) {
     );
   } catch (err) {
     await fsp.rm(dest, { force: true }).catch(() => {});
+    if (err?.code === "CK_TOO_LARGE") {
+      return error(
+        413,
+        `File too large (max ${Math.round(MAX_BYTES / 1024 / 1024)} MB)`,
+      );
+    }
     console.error("Upload error:", err);
     return error(500, "Failed to store encrypted file");
   }

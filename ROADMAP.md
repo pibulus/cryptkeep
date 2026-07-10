@@ -32,3 +32,38 @@ that's the promise).
 ---
 
 _Part of the drag-into-mascot family — see `apps/_ideas/`._
+
+## Pi deploy notes (2026-07-10 session)
+
+**Before this runs on the Pi, one env var is load-bearing:**
+
+- `BODY_SIZE_LIMIT=260M` in the service env (adapter-node defaults to
+  512KB and kills every upload bigger than that BEFORE route code runs).
+  Set via the fleet system: `CRYPTKEEP_EXTRA_ENV` in `~/.config/fleet/keys.env`
+  → `keys-sync cryptkeep`. Pair with `CRYPTKEEP_MAX_BYTES` if changing the
+  250MB default.
+
+**Resource profile (verified in code, 2026-07-10):**
+
+- Server RAM: flat — uploads are raw octet-stream piped straight to disk
+  with a mid-stream byte-count guard (no multipart buffering; the legacy
+  multipart branch remains for old clients but the shipped client never
+  uses it).
+- Disk: `data/uploads`, 250MB/file cap, 14-day TTL. Sweep is opportunistic
+  (hourly, on request) and GET honours expiry independently, so idle
+  leftovers are cosmetic. 5.5TB drive = years of headroom.
+- Browser RAM is the real ceiling: encryption holds ~3x the file in memory
+  (original + ciphertext + verify cache). Fine on desktop to 250MB;
+  phones get uncomfortable past ~100MB. WebCrypto AES-GCM can't stream —
+  chunked encryption is the v2 fix if bigger files ever matter.
+
+**Multi-file: not supported (single file per link, by design for now).**
+The honest v2 path is client-side zip (fflate) → one archive, one link,
+one key — keeps the one-link-one-key mental model instead of spraying
+links. Sequential per-file uploads would work but multiply key ceremony
+fatigue.
+
+**Done this session:** on-device QR (key never leaves the browser — was
+leaking via qrbuddy render URL), key-file download (link+passphrase+
+fingerprint as .txt), Save QR button, streaming uploads, warden eye
+archetype, 90% icons, family-check registration.
