@@ -1,6 +1,7 @@
 <script>
   import { onMount } from "svelte";
   import QRCode from "qrcode";
+  import { zipSync } from "fflate";
   import { Mascot } from "$lib/components/mascot";
   import PageLayout from "$lib/components/layout/PageLayout.svelte";
   import AnimatedTitle from "$lib/components/AnimatedTitle.svelte";
@@ -320,18 +321,54 @@
     mascot?.stopThinking();
   }
 
-  function onDrop(e) {
-    e.preventDefault();
-    dragOver = false;
-    if (e.dataTransfer.files.length) {
-      handleUpload(e.dataTransfer.files[0]);
+  // Many files → one zip → one key. Zipped BEFORE encryption (the
+  // dr_shrink entries pattern), so compression also shrinks the ciphertext.
+  async function bundleFiles(fileList) {
+    const files = [...fileList];
+    if (files.length === 1) return files[0];
+
+    busy = true;
+    busyLabel = `Zipping ${files.length} files…`;
+    mascot?.startThinking();
+    try {
+      const entries = {};
+      let i = 0;
+      for (const f of files) {
+        const bytes = new Uint8Array(await f.arrayBuffer());
+        // avoid name collisions in the zip
+        entries[f.name in entries ? `${i}_${f.name}` : f.name] = bytes;
+        i++;
+      }
+      const zipped = zipSync(entries, { level: 6 });
+      return new File([zipped], `cryptkeep-${files.length}-files.zip`, {
+        type: "application/zip",
+      });
+    } finally {
+      busy = false;
+      busyLabel = "Securing…";
+      mascot?.stopThinking();
     }
   }
 
-  function onPick(e) {
-    if (e.target.files.length) {
-      handleUpload(e.target.files[0]);
+  async function intake(fileList) {
+    if (!fileList?.length || busy) return;
+    try {
+      const file = await bundleFiles(fileList);
+      await handleUpload(file);
+    } catch (e) {
+      error = e.message;
+      busy = false;
     }
+  }
+
+  function onDrop(e) {
+    e.preventDefault();
+    dragOver = false;
+    intake(e.dataTransfer.files);
+  }
+
+  function onPick(e) {
+    intake(e.target.files);
     e.target.value = "";
   }
 
@@ -659,15 +696,18 @@
         <input
           id="file-input"
           type="file"
+          multiple
           class="sr-only"
-          aria-label="Choose a file to encrypt"
+          aria-label="Choose files to encrypt"
           on:change={onPick}
         />
         {#if busy}
           <span class="drop-text">{busyLabel}</span>
         {:else}
-          <span class="drop-text">Drop a file to lock it</span>
-          <span class="drop-sub">AES-256 in your browser. Key never leaves.</span>
+          <span class="drop-text">Drop files to lock them</span>
+          <span class="drop-sub"
+            >AES-256 in your browser. Many files become one zip, one key.</span
+          >
         {/if}
       </label>
     {/if}
