@@ -67,3 +67,23 @@ fatigue.
 leaking via qrbuddy render URL), key-file download (link+passphrase+
 fingerprint as .txt), Save QR button, streaming uploads, warden eye
 archetype, 90% icons, family-check registration.
+
+## Contributor ($9/yr) — the knobs, when checkout gets wired
+
+Same family standard as ZipList's contributor. What it should unlock —
+all server-config tiers, no new architecture (precedent: ziplist's
+room TTL tiers, 24h free / 1yr supporter):
+
+- **Longer keeps** — 14 days free → 90 days contributor.
+- **Bigger locks** — 250MB → 1GB (desktop browsers handle it; the
+  ~3x-RAM encrypt ceiling is the real limit, phones stay happier small).
+- **Choose-your-expiry** — the v2 features as contributor controls:
+  burn-after-reading (1 view), 1 day, 14, 90. The free tier keeps the
+  one honest default.
+
+NOT gated: encryption strength, key files, QR, multi-file zip — the
+trust core stays free or the promise rings hollow.
+
+Note: the About FAQ deliberately doesn't mention contributor yet —
+nothing gets promised in-product before checkout exists (voice law:
+no fake authority).

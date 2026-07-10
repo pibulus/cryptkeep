@@ -47,6 +47,60 @@
       "Your keys, your bytes, your business."
     </div>
 
+    <div class="space-y-2">
+      <h4 class="text-sm font-black text-black">Fair questions</h4>
+
+      <details class="faq-item">
+        <summary class="faq-q">Safer than Google Drive or Dropbox?</summary>
+        <p class="faq-a">
+          For privacy — yes, and it's math, not marketing. Big-cloud hosts
+          hold the encryption keys, so they (and anyone who breaches or
+          subpoenas them) can read your files. Here the key is made in your
+          browser and never sent, so the server holds bytes nobody can read —
+          including the person running it. For permanence — no: big clouds
+          keep files forever, this one deletes them on purpose. It's a dead
+          drop, not an archive.
+        </p>
+      </details>
+
+      <details class="faq-item">
+        <summary class="faq-q">What does the server actually see?</summary>
+        <p class="faq-a">
+          Encrypted bytes, a file size, and a delete-by date. No accounts, no
+          names, no email, no analytics, no cookies. There's nothing here to
+          leak.
+        </p>
+      </details>
+
+      <details class="faq-item">
+        <summary class="faq-q">How big, how long?</summary>
+        <p class="faq-a">
+          Up to 250 MB per lock — drop several files and they become one zip
+          with one key. Everything auto-deletes after 14 days; the receipt
+          shows the exact date.
+        </p>
+      </details>
+
+      <details class="faq-item">
+        <summary class="faq-q">What if I lose the key?</summary>
+        <p class="faq-a">
+          Gone forever. No reset, no recovery, no backdoor — that's the whole
+          promise. The receipt offers the key as a downloadable file so it can
+          live somewhere safe.
+        </p>
+      </details>
+
+      <details class="faq-item">
+        <summary class="faq-q">What about abuse?</summary>
+        <p class="faq-a">
+          Links are unlisted, uploads are rate-limited, and everything
+          self-destructs in 14 days. Nobody can read what's stored — but a
+          reported link can still be deleted by its id, without ever looking
+          inside. Report one via GitHub below.
+        </p>
+      </details>
+    </div>
+
     <p class="flex items-start gap-1.5 text-xs font-bold leading-relaxed text-gray-600">
       <span aria-hidden="true">🔒</span>
       <span>Local-first by design — encryption happens in your browser. The key
@@ -80,3 +134,54 @@
     </div>
   </div>
 </Modal>
+
+<style>
+  .faq-item {
+    border: 2px solid #000000;
+    border-radius: 12px;
+    background: #ffffff;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .faq-q {
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #1f2937;
+    padding: 0.65rem 0.85rem;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    transition: background 0.2s ease;
+  }
+
+  .faq-q::before {
+    content: "✦";
+    color: #9333ea;
+    flex-shrink: 0;
+  }
+
+  .faq-q:hover {
+    background: rgba(147, 51, 234, 0.06);
+  }
+
+  .faq-item[open] .faq-q {
+    border-bottom: 2px dashed rgba(147, 51, 234, 0.25);
+  }
+
+  .faq-q::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-a {
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.55;
+    color: #4b5563;
+    padding: 0.6rem 0.85rem 0.75rem;
+    margin: 0;
+  }
+</style>
