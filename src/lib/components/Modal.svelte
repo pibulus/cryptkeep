@@ -30,10 +30,11 @@
       return;
     }
     closing = true;
+    // Matches the 180ms close animation in this file's <style>.
     setTimeout(() => {
       closing = false;
       dispatch("close");
-    }, 200);
+    }, 180);
   }
 
   function trapFocus() {
@@ -42,7 +43,7 @@
       if (!box || !open) return;
       previousFocus = document.activeElement;
       const focusable = box.querySelectorAll(
-        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
       );
       if (focusable.length) focusable[0].focus();
       else box.focus();
@@ -58,8 +59,8 @@
     if (e.key === "Tab" && box) {
       const focusable = Array.from(
         box.querySelectorAll(
-          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        )
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
       );
       if (!focusable.length) return;
       const first = focusable[0];
@@ -118,7 +119,7 @@
     animation: fade 0.18s ease-out;
   }
   .overlay.closing {
-    animation: fadeOut 0.2s ease-in forwards;
+    animation: fadeOut 0.18s ease-out forwards;
   }
   .box {
     position: relative;
@@ -131,10 +132,10 @@
     background: var(--surface, #fbf7ff);
     box-shadow: 6px 6px 0 0 #000;
     padding: 1.6rem 1.4rem 1.35rem;
-    animation: fadeUp 0.32s cubic-bezier(0.19, 1, 0.22, 1);
+    animation: fadeUp 0.28s cubic-bezier(0.16, 0.84, 0.24, 1.06);
   }
   .box.closing {
-    animation: fadeDown 0.2s ease-in forwards;
+    animation: fadeDown 0.18s cubic-bezier(0.4, 0, 0.24, 1) forwards;
   }
   .x {
     position: absolute;
@@ -204,46 +205,6 @@
     to {
       opacity: 0;
       transform: translateY(10px);
-    }
-  }
-
-  /* ── Mobile bottom-sheet: full-width docked, rounded-top ── */
-  @media (max-width: 639px) {
-    .overlay {
-      align-items: flex-end;
-      padding: 0;
-    }
-    .box {
-      max-width: 100%;
-      max-height: 92vh;
-      border-radius: 24px 24px 0 0;
-      border-bottom-width: 0;
-      box-shadow: 0 -6px 0 0 #000;
-      padding-bottom: calc(1.35rem + env(safe-area-inset-bottom));
-      animation: sheetUp 0.34s cubic-bezier(0.19, 1, 0.22, 1);
-    }
-    .box.closing {
-      animation: sheetDown 0.22s ease-in forwards;
-    }
-  }
-  @keyframes sheetUp {
-    from {
-      opacity: 0;
-      transform: translateY(100%);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-  @keyframes sheetDown {
-    from {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    to {
-      opacity: 0;
-      transform: translateY(100%);
     }
   }
 
