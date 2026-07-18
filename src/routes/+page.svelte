@@ -1,4 +1,5 @@
 <script>
+  import { notePwaMoment } from "$lib/components/PwaInstallCard.svelte";
   import { onMount } from "svelte";
   import QRCode from "qrcode";
   import { zipSync } from "fflate";
@@ -195,6 +196,7 @@
 
       // Move to ceremony — user must acknowledge key before seeing link
       flowPhase = FLOW.CEREMONY;
+      notePwaMoment(); // a finished lock earns the install suggestion
       mascot?.react(10);
     } catch (e) {
       error = e.message;
