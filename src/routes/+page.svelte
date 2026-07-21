@@ -739,8 +739,10 @@
         subtitle="Drop a file. It gets locked in your browser before it leaves. The key stays with you."
       />
 
+      <!-- No for="file-input": the label WRAPS the input, so a click already
+           forwards to it. With for= as well, the same click activated the
+           input twice and opened TWO file pickers stacked on each other. -->
       <label
-        for="file-input"
         class="drop"
         class:drop-over={dragOver}
         class:drop-busy={busy}
