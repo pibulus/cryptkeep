@@ -8,7 +8,7 @@
   --ds-primary-color: #7c3aed;
   --ds-primary-color-rgb: 124, 58, 237;
   --ds-accent-color: #db2777;
-  --ds-footer-surface-rgb: 250, 245, 255;
+  --ds-footer-surface-rgb: 255, 246, 230;
   --app-suffix-gradient: linear-gradient(to bottom right, #7c3aed, #db2777);
   /* footer tokens (defaults = gothic) — light theme, muted dark ink */
   --footer-text-color: #5b4a6b;
@@ -23,7 +23,7 @@ html[data-theme="gothic"] {
   --ds-primary-color: #7c3aed;
   --ds-primary-color-rgb: 124, 58, 237;
   --ds-accent-color: #db2777;
-  --ds-footer-surface-rgb: 250, 245, 255;
+  --ds-footer-surface-rgb: 255, 246, 230;
   --app-suffix-gradient: linear-gradient(to bottom right, #7c3aed, #db2777);
   --footer-text-color: #5b4a6b;
   --footer-heart-color: #db2777;
@@ -37,7 +37,7 @@ html[data-theme="moss"] {
   --ds-primary-color: #15803d;
   --ds-primary-color-rgb: 21, 128, 61;
   --ds-accent-color: #4d7c0f;
-  --ds-footer-surface-rgb: 244, 251, 247;
+  --ds-footer-surface-rgb: 255, 246, 230;
   --app-suffix-gradient: linear-gradient(to bottom right, #15803d, #4d7c0f);
   --footer-text-color: #3f5a47;
   --footer-heart-color: #4d7c0f;
@@ -51,7 +51,7 @@ html[data-theme="crypt"] {
   --ds-primary-color: #27272a;
   --ds-primary-color-rgb: 39, 39, 42;
   --ds-accent-color: #eab308;
-  --ds-footer-surface-rgb: 244, 244, 245;
+  --ds-footer-surface-rgb: 255, 246, 230;
   --app-suffix-gradient: linear-gradient(to bottom right, #27272a, #eab308);
   /* crypt is a LIGHT theme (bg #f4f4f5, footer surface light) — keep dark muted ink */
   --footer-text-color: #52525b;
@@ -66,7 +66,7 @@ html[data-theme="cyberpunk"] {
   --ds-primary-color: #e11d48;
   --ds-primary-color-rgb: 225, 29, 72;
   --ds-accent-color: #f59e0b;
-  --ds-footer-surface-rgb: 255, 241, 242;
+  --ds-footer-surface-rgb: 255, 246, 230;
   --app-suffix-gradient: linear-gradient(to bottom right, #e11d48, #f59e0b);
   --footer-text-color: #7a4a52;
   --footer-heart-color: #e11d48;
