@@ -1,0 +1,24 @@
+# Added 2026-07-31. Without this file Netlify guessed a publish directory and
+# the deployed site went stale: og-image.png 404'd and the security headers
+# added earlier that day never went live, while the domain kept happily serving
+# an older build. The deploy would report success and change nothing.
+#
+# DEPLOY_TARGET=netlify is what makes svelte.config.js pick adapter-netlify
+# over adapter-node. It has to be set as an environment variable on the Netlify
+# project too — setting it only here would leave `netlify deploy --build` from
+# a laptop still producing a Node server bundle that Netlify cannot serve.
+#
+# adapter-netlify writes static assets to build/ and the serverless function to
+# .netlify/, so publish is build/.
+#
+# NOTE: deliberately NO [[headers]] block. Nothing in this app is prerendered,
+# so src/hooks.server.js runs for every response and is the single source of
+# security headers. ZipList needed a static block only because its homepage is
+# prerendered and no hook can reach it — and adding a second source there is
+# how that app briefly ended up with two conflicting header definitions.
+[build]
+  command = "npm run build"
+  publish = "build"
+
+[build.environment]
+  DEPLOY_TARGET = "netlify"
