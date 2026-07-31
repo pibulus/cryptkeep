@@ -1,19 +1,24 @@
-// Content-Security-Policy for CryptKeep.
+// FALLBACK Content-Security-Policy for CryptKeep.
 //
-// Added 2026-07-31. CryptKeep was serving no document-level CSP at all in
-// production — verified against the live cryptkeep.app, which returned HSTS
-// and nosniff but no Content-Security-Policy header. That matters more here
-// than in the rest of the fleet: this app takes uploaded files, so a CSP is
-// the main thing standing between a stored-content bug and script execution
-// on the origin.
+// The real page policy now lives in svelte.config.js under kit.csp, which is
+// what allows script-src to drop 'unsafe-inline' (SvelteKit hashes its own
+// hydration bootstrap). Read that file first — it is the primary.
 //
-// The download route in src/routes/api/files/+server.js already sets its own
-// far stricter "default-src 'none'; sandbox" per-response, and that is left
-// exactly as it is — this policy governs the app's own pages, not the bytes
-// it hands back.
+// This exists because kit.csp covers PAGE RENDERS ONLY. Anything returned by
+// a +server.js route gets no CSP from it, so without this fallback the JSON
+// endpoints would go bare. The applySecurityHeaders guard below only sets a
+// policy when the response doesn't already carry one, which gives a clean
+// division with no two-sources conflict:
 //
-// - script-src keeps 'unsafe-inline' because SvelteKit injects an inline
-//   hydration bootstrap; tighten to nonces only if we move to kit.csp.
+//   page render          -> kit.csp set it        -> skipped here
+//   api/files success    -> route set its own     -> skipped here
+//                           ("default-src 'none'; sandbox", the strictest,
+//                            and the one most worth not clobbering)
+//   any other +server.js -> nothing set it        -> this fills in
+//
+// Because nothing this fallback covers is an HTML page, it needs no inline
+// script allowance either — 'unsafe-inline' is gone from here too.
+//
 // - connect-src is 'self' only: the client makes no external calls (checked,
 //   no cross-origin fetch targets anywhere in src/).
 // - blob: appears in img-src/media-src because +page.svelte builds object
@@ -22,7 +27,7 @@
 //   naming. Keep it that way; every origin added here is attack surface.
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
@@ -42,9 +47,11 @@ const CSP = [
  * @param {Response} response
  */
 function applySecurityHeaders(response) {
-  // The file routes set their own hardened CSP (default-src 'none'; sandbox).
-  // Never clobber it — a blanket overwrite here would quietly relax the one
-  // response class that most needs locking down.
+  // Set only when nothing upstream already did. Two things rely on this:
+  // kit.csp, which owns the page-render policy and would be overwritten by a
+  // blanket set here; and the file routes, whose own "default-src 'none';
+  // sandbox" is the strictest policy in the app and the one most worth not
+  // clobbering. Everything else falls through to the CSP above.
   if (!response.headers.has("Content-Security-Policy")) {
     response.headers.set("Content-Security-Policy", CSP);
   }

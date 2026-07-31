@@ -8,15 +8,11 @@
     />
     <meta name="robots" content="index, follow" />
 
-    <!-- Prevent theme flash on load — sets data-theme before first paint -->
-    <script>
-      (function () {
-        try {
-          var t = localStorage.getItem("cryptkeep-theme");
-          if (t) document.documentElement.setAttribute("data-theme", t);
-        } catch (e) {}
-      })();
-    </script>
+    <!-- Prevent theme flash on load — sets data-theme before first paint.
+         External rather than inline: kit.csp hashes SvelteKit's own bootstrap
+         but never anything in this file, so an inline block here would be
+         blocked by script-src 'self'. Keep it external if you edit it. -->
+    <script src="%sveltekit.assets%/theme-init.js"></script>
 
     <!-- Icons -->
     <link
