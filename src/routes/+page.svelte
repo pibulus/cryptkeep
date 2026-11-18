@@ -15,6 +15,7 @@
 
   let mascot;
   let dragOver = false;
+  let dragDepth = 0;
   let busy = false;
   let busyLabel = "Securing…";
   let error = "";
@@ -379,10 +380,40 @@
     }
   }
 
-  function onDrop(e) {
+  function canDropFiles(e) {
+    return (
+      !isRetrieving &&
+      !flowPhase &&
+      !busy &&
+      Boolean(e?.dataTransfer?.types?.includes("Files"))
+    );
+  }
+
+  function onWindowDragEnter(e) {
+    if (!canDropFiles(e)) return;
     e.preventDefault();
+    dragDepth += 1;
+    dragOver = true;
+  }
+
+  function onWindowDragOver(e) {
+    if (!canDropFiles(e)) return;
+    e.preventDefault();
+    dragOver = true;
+  }
+
+  function onWindowDragLeave() {
+    if (isRetrieving || flowPhase || busy) return;
+    if (dragDepth > 0) dragDepth -= 1;
+    if (dragDepth === 0) dragOver = false;
+  }
+
+  function onWindowDrop(e) {
+    if (isRetrieving || flowPhase || busy) return;
+    e.preventDefault();
+    dragDepth = 0;
     dragOver = false;
-    intake(e.dataTransfer.files);
+    intake(e.dataTransfer?.files);
   }
 
   function onPick(e) {
@@ -432,12 +463,23 @@
   <title>cryptkeep — encrypt anything, zero-knowledge</title>
 </svelte:head>
 
+<svelte:window
+  on:dragenter={onWindowDragEnter}
+  on:dragover={onWindowDragOver}
+  on:dragleave={onWindowDragLeave}
+  on:drop={onWindowDrop}
+/>
+
 <PageLayout appName="cryptkeep">
-  <div class="flex w-full flex-col items-center gap-5 md:gap-6">
+  <div class="flex w-full flex-col items-center">
     <!-- ── Mascot ── -->
     <div
-      class="mascot-slot h-44 w-44 sm:h-48 sm:w-48 md:h-56 md:w-56 lg:h-64 lg:w-64"
+      class="mascot-slot relative mb-4 h-44 w-44 sm:h-48 sm:w-48 md:mb-0 md:h-56 md:w-56 lg:h-64 lg:w-64"
+      class:is-drop-target={dragOver}
     >
+      {#if dragOver && !isRetrieving && !flowPhase}
+        <span class="mascot-drop-ring" aria-hidden="true"></span>
+      {/if}
       {#if isRetrieving}
         <Mascot
           bind:this={mascot}
@@ -485,7 +527,7 @@
         </button>
       </div>
 
-      <button class="reset-btn" on:click={clearSession}>
+      <button class="reset-btn mt-5" on:click={clearSession}>
         Lock another file instead
       </button>
 
@@ -639,7 +681,7 @@
         </div>
       </div>
 
-      <button class="reset-btn" on:click={clearSession}>
+      <button class="reset-btn mt-5" on:click={clearSession}>
         Lock another file
       </button>
 
@@ -731,7 +773,7 @@
       </div>
 
       <!-- ================================================================
-         DEFAULT — Drop zone
+         DEFAULT — Soft Neo Toybrut Pill CTA + Window File Drop
          ================================================================ -->
     {:else}
       <AnimatedTitle
@@ -739,39 +781,69 @@
         subtitle="Drop a file. It gets locked in your browser before it leaves. The key stays with you."
       />
 
-      <!-- No for="file-input": the label WRAPS the input, so a click already
-           forwards to it. With for= as well, the same click activated the
-           input twice and opened TWO file pickers stacked on each other. -->
-      <label
-        class="drop"
-        class:drop-over={dragOver}
-        class:drop-busy={busy}
-        on:dragover|preventDefault={() => (dragOver = true)}
-        on:dragleave={() => (dragOver = false)}
-        on:drop={onDrop}
-      >
-        <input
-          id="file-input"
-          type="file"
-          multiple
-          class="sr-only"
-          aria-label="Choose files to encrypt"
-          on:change={onPick}
-        />
-        {#if busy}
-          <span class="drop-text">{busyLabel}</span>
-        {:else}
-          <span class="drop-text">Drop files to lock them</span>
-          <span class="drop-sub"
-            >AES-256 in your browser. Many files become one zip, one key.</span
+      <input
+        id="file-input"
+        type="file"
+        multiple
+        class="sr-only"
+        aria-label="Choose files to encrypt"
+        on:change={onPick}
+      />
+
+      <div class="button-section flex w-full flex-col items-center pb-4 pt-2">
+        <div
+          class="button-container mx-auto flex w-full max-w-[500px] flex-col items-center"
+        >
+          <div
+            class="record-button-shell relative mx-auto flex w-[90%] min-w-[280px] max-w-[420px] items-center justify-center sm:w-[85%]"
           >
-        {/if}
-      </label>
+            <button
+              type="button"
+              class="lock-cta-btn flex h-[64px] w-full items-center justify-center gap-2 rounded-full px-6 sm:px-8 font-bold text-[#1e1714]"
+              class:is-dragging={dragOver}
+              disabled={busy}
+              aria-label={busy ? busyLabel : "Tap to lock a file"}
+              on:click={() => document.getElementById("file-input")?.click()}
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5 shrink-0"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+              <span
+                style="font-size: clamp(1rem, 0.5vw + 0.9rem, 1.25rem); letter-spacing: 0;"
+              >
+                {#if busy}
+                  {busyLabel}
+                {:else if dragOver}
+                  Drop files to lock them
+                {:else}
+                  Tap to lock a file
+                {/if}
+              </span>
+            </button>
+          </div>
+          <p
+            class="sub-cta mt-3 text-center text-xs font-medium text-[#5b4a6b]/85 sm:text-sm"
+          >
+            AES-256 in your browser · or drop files anywhere
+          </p>
+        </div>
+      </div>
     {/if}
 
     {#if error}
       <p
-        class="rounded-xl bg-red-50 px-4 py-2 text-sm font-semibold text-red-600 border-2 border-red-500"
+        class="mt-4 rounded-xl bg-red-50 px-4 py-2 text-sm font-semibold text-red-600 border-2 border-red-500"
         role="alert"
       >
         {error}
@@ -797,94 +869,122 @@
 />
 
 <style>
-
-	/* HERO-SPEC.md ink-parity: engine art runs ~86% full-bleed vs the ghost's
+  /* HERO-SPEC.md ink-parity: engine art runs ~86% full-bleed vs the ghost's
 	   ~68%; ~12%-of-slot padding inside the fixed family slot makes ink read
 	   ghost-sized (~168px @lg vs ghost 174, measured live 2026-07-21). Fixed px
 	   because %-padding resolves against the PARENT column width, not the slot. */
-	.mascot-slot {
-		padding: 21px;
-		box-sizing: border-box;
-	}
-	@media (min-width: 640px) {
-		.mascot-slot { padding: 23px; }
-	}
-	@media (min-width: 768px) {
-		.mascot-slot { padding: 27px; }
-	}
-	@media (min-width: 1024px) {
-		.mascot-slot { padding: 31px; }
-	}
-  /* Short desktop viewports (squat laptops): compress the hero ramp further
-     so the drop zone always lands above the fold. */
-  @media (min-width: 768px) and (max-height: 780px) {
+  .mascot-slot {
+    padding: 21px;
+    box-sizing: border-box;
+  }
+  @media (min-width: 640px) {
     .mascot-slot {
-      height: 10rem !important;
-      width: 10rem !important;
+      padding: 23px;
     }
-    .drop {
-      min-height: 140px;
+  }
+  @media (min-width: 768px) {
+    .mascot-slot {
+      padding: 27px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .mascot-slot {
+      padding: 31px;
+    }
+  }
+  /* Short desktop viewports: TalkType canonical mascot guards */
+  @media (min-width: 768px) and (max-height: 820px) {
+    .mascot-slot {
+      width: 12rem;
+      height: 12rem;
+      padding: 23px;
     }
   }
 
-  /* ── Drop Zone ── */
-  .drop {
-    width: 100%;
-    min-height: 150px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
+  @media (min-width: 768px) and (max-height: 650px) {
+    .mascot-slot {
+      width: 9rem;
+      height: 9rem;
+      padding: 17px;
+    }
+  }
+
+  .mascot-slot.is-drop-target {
+    transform: scale(1.03);
+    transition: transform 0.18s ease;
+  }
+
+  .mascot-drop-ring {
+    position: absolute;
+    inset: 4px;
+    border-radius: 9999px;
+    border: 3px dashed #7c3aed;
+    background: rgba(124, 58, 237, 0.08);
+    pointer-events: none;
+    animation: drop-ring-pulse 1.2s ease-in-out infinite;
+  }
+
+  @keyframes drop-ring-pulse {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 0.75;
+    }
+    50% {
+      transform: scale(1.04);
+      opacity: 1;
+    }
+  }
+
+  /* ── Primary Lock CTA Pill (Soft Neo Toybrut) ── */
+  .lock-cta-btn {
+    border: 2px solid #1e1714;
+    background-color: #fbbf24;
+    box-shadow: 3px 3px 0px #1e1714;
     cursor: pointer;
-    border-radius: 24px;
-    border: 4px dashed rgba(147, 51, 234, 0.4);
-    background: rgba(255, 255, 255, 0.45);
     transition:
-      border-color 0.2s ease,
-      background 0.2s ease,
-      transform 0.15s ease;
+      transform 0.15s ease,
+      box-shadow 0.15s ease,
+      background-color 0.15s ease;
   }
-  .drop:hover {
-    border-color: rgba(147, 51, 234, 0.7);
+
+  .lock-cta-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background-color: #fcd34d;
+    box-shadow: 4px 4px 0px #1e1714;
   }
-  .drop-over {
-    border-color: #9333ea;
-    background: rgba(244, 114, 182, 0.12);
-    transform: scale(1.01);
+
+  .lock-cta-btn:active:not(:disabled) {
+    transform: translateY(2px);
+    background-color: #f59e0b;
+    box-shadow: 1px 1px 0px #1e1714;
   }
-  .drop-busy {
-    border-style: solid;
-    border-color: #c026d3;
-    background-image: linear-gradient(
-      135deg,
-      rgba(192, 38, 211, 0.08) 25%,
-      transparent 25%,
-      transparent 50%,
-      rgba(192, 38, 211, 0.08) 50%,
-      rgba(192, 38, 211, 0.08) 75%,
-      transparent 75%,
-      transparent
-    );
-    background-size: 40px 40px;
-    animation: progress-stripes 1.2s linear infinite;
+
+  .lock-cta-btn.is-dragging {
+    transform: translateY(-2px);
+    background-color: #fcd34d;
+    box-shadow:
+      0 0 0 4px rgba(124, 58, 237, 0.28),
+      4px 4px 0px #1e1714;
   }
-  @keyframes progress-stripes {
-    from {
-      background-position: 40px 0;
+
+  .lock-cta-btn:disabled {
+    opacity: 0.75;
+    cursor: not-allowed;
+  }
+
+  .lock-cta-btn:focus-visible {
+    outline: 3px solid #7c3aed;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mascot-drop-ring {
+      animation: none;
     }
-    to {
-      background-position: 0 0;
+    .lock-cta-btn {
+      transition: none;
     }
-  }
-  .drop-text {
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: #2a2233;
-  }
-  .drop-sub {
-    font-size: 0.85rem;
-    color: #8b8194;
   }
 
   .dl-btn {

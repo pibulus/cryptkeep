@@ -38,7 +38,7 @@
             color="inherit"
             size="35%"
             offsetX="-0.6em"
-            offsetY="8px"
+            offsetY="0px"
             position="bottom-right"
             customClass="title-suffix"
           />
@@ -57,6 +57,7 @@
 <style>
   .staggered-text {
     opacity: 1;
+    line-height: 1.1;
     font-feature-settings: "kern" 1;
     font-kerning: normal;
     -webkit-font-smoothing: antialiased;
@@ -95,8 +96,9 @@
     animation-delay: 0.6s;
     will-change: transform, opacity;
     backface-visibility: hidden;
-    max-inline-size: 40ch;
+    max-inline-size: 52ch;
     text-wrap: balance;
+    white-space: pre-line;
     line-height: 1.4;
   }
 
@@ -141,25 +143,6 @@
   :global(.title-suffix) {
     letter-spacing: 0;
     font-variation-settings: inherit;
-  }
-
-  /* Slightly-short desktop viewports: trim the subtitle air first. */
-  @media (min-width: 768px) and (max-height: 790px) {
-    .slide-in-subtitle {
-      margin-bottom: 0.875rem;
-    }
-  }
-
-  /* Short desktop viewports: smaller wordmark, subtitle tucked in close. */
-  @media (min-width: 768px) and (max-height: 740px) {
-    h1.staggered-text {
-      font-size: 3.5rem;
-      line-height: 1.05;
-    }
-    .slide-in-subtitle {
-      margin-top: 0.5rem;
-      margin-bottom: 0.75rem;
-    }
   }
 
   @media (max-width: 640px) {

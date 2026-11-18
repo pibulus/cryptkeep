@@ -14,7 +14,7 @@
   --footer-text-color: #5b4a6b;
   --footer-heart-color: #db2777;
   --footer-dot-color: #db2777;
-  --footer-border-color: rgba(124, 58, 237, 0.14);
+  --footer-border-color: #1e1714;
 }
 
 html[data-theme="gothic"] {
@@ -28,7 +28,7 @@ html[data-theme="gothic"] {
   --footer-text-color: #5b4a6b;
   --footer-heart-color: #db2777;
   --footer-dot-color: #db2777;
-  --footer-border-color: rgba(124, 58, 237, 0.14);
+  --footer-border-color: #1e1714;
 }
 
 html[data-theme="moss"] {
@@ -42,7 +42,7 @@ html[data-theme="moss"] {
   --footer-text-color: #3f5a47;
   --footer-heart-color: #4d7c0f;
   --footer-dot-color: #4d7c0f;
-  --footer-border-color: rgba(21, 128, 61, 0.14);
+  --footer-border-color: #1e1714;
 }
 
 html[data-theme="crypt"] {
@@ -57,7 +57,7 @@ html[data-theme="crypt"] {
   --footer-text-color: #52525b;
   --footer-heart-color: #ca8a04;
   --footer-dot-color: #ca8a04;
-  --footer-border-color: rgba(39, 39, 42, 0.14);
+  --footer-border-color: #1e1714;
 }
 
 html[data-theme="cyberpunk"] {
@@ -71,5 +71,5 @@ html[data-theme="cyberpunk"] {
   --footer-text-color: #7a4a52;
   --footer-heart-color: #e11d48;
   --footer-dot-color: #d97706;
-  --footer-border-color: rgba(225, 29, 72, 0.14);
+  --footer-border-color: #1e1714;
 }

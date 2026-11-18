@@ -3,7 +3,7 @@
 
   const dispatch = createEventDispatcher();
   const btn =
-    "footer-nav-button btn btn-ghost btn-sm !h-[44px] !min-h-[44px] min-w-11 px-1.5 py-2 text-xs text-gray-600 shadow-none transition-colors duration-150 focus-visible:ring-0 sm:px-3 sm:text-sm";
+    "footer-nav-button btn btn-ghost btn-sm !h-[44px] !min-h-[44px] min-w-11 px-1.5 py-2 text-xs text-[#463f3a] shadow-none transition-colors duration-150 focus-visible:ring-0 sm:px-3 sm:text-sm";
   let shareStatus = "";
   let timer = null;
 
@@ -17,7 +17,9 @@
 
   async function shareApp() {
     const url =
-      typeof window !== "undefined" ? window.location.href : "https://cryptkeep.app";
+      typeof window !== "undefined"
+        ? window.location.href
+        : "https://cryptkeep.app";
     const data = {
       title: "cryptkeep",
       text: "Zero-knowledge in-browser file encryption. Decrypt on-the-fly via hash link.",
@@ -40,14 +42,22 @@
   }
 </script>
 
-<nav class="flex items-center space-x-1 sm:space-x-2" aria-label="cryptkeep footer">
+<nav
+  class="flex items-center space-x-1 sm:space-x-2"
+  aria-label="cryptkeep footer"
+>
   <button type="button" class={btn} on:click={() => dispatch("showAbout")}>
     About
   </button>
   <button type="button" class={btn} on:click={() => dispatch("showOptions")}>
     Options
   </button>
-  <button type="button" class={btn} on:click={shareApp} aria-label="Share cryptkeep">
+  <button
+    type="button"
+    class={btn}
+    on:click={shareApp}
+    aria-label="Share cryptkeep"
+  >
     Share
   </button>
   <span class="sr-only" role="status" aria-live="polite">{shareStatus}</span>
