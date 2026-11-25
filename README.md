@@ -43,8 +43,7 @@ Four themes (gothic / moss / crypt / cyberpunk) via `html[data-theme]` + CSS var
 
 ## Deploy
 
-Self-hosted on a Raspberry Pi (`pibulus-os` `deploy_app.sh` node-build pattern).
-Target domain: **cryptkeep.app**.
+UI currently hosted on **Netlify** at **https://cryptkeep.app** (`DEPLOY_TARGET=netlify`), with `@sveltejs/adapter-node` for **CHONK** (`pibulus.local`). **Note:** `./data/uploads` requires writable persistent disk on CHONK (serverless Netlify FS is read-only) — slated to either re-home onto CHONK or merge client-side `#key` AES-GCM encryption into QRBuddy's 500 MB drops.
 
 ---
 
