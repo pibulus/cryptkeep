@@ -11,11 +11,11 @@
 # adapter-netlify writes static assets to build/ and the serverless function to
 # .netlify/, so publish is build/.
 #
-# NOTE: deliberately NO [[headers]] block. Nothing in this app is prerendered,
-# so src/hooks.server.js runs for every response and is the single source of
-# security headers. ZipList needed a static block only because its homepage is
-# prerendered and no hook can reach it — and adding a second source there is
-# how that app briefly ended up with two conflicting header definitions.
+# NOTE: Content-Security-Policy is deliberately NOT set here because
+# svelte.config.js uses kit.csp (mode = "hash") to emit a per-page hashed
+# script-src without 'unsafe-inline'. Setting a static CSP here would shadow
+# those hashes. Baseline non-CSP security headers are set here for static assets
+# and mirrored in src/hooks.server.js for SSR/API responses.
 [build]
   command = "npm run build"
   publish = "build"
@@ -23,9 +23,30 @@
 [build.environment]
   DEPLOY_TARGET = "netlify"
 
+[[redirects]]
+  from = "https://cryptkeep-netlify.netlify.app/*"
+  to = "https://cryptkeep.app/:splat"
+  status = 301
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "microphone=(), camera=(), geolocation=(), payment=()"
+
 # The deploy stamp must never be cached, or `fleet-check --deployed` reads a
 # ghost and reports a stale site as current — the exact failure it detects.
 [[headers]]
   for = "/version.json"
   [headers.values]
     Cache-Control = "no-store, max-age=0"
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

@@ -1,3 +1,5 @@
+import { checkPerimeter } from "$lib/server/perimeter.js";
+
 // FALLBACK Content-Security-Policy for CryptKeep.
 //
 // The real page policy now lives in svelte.config.js under kit.csp, which is
@@ -55,6 +57,10 @@ function applySecurityHeaders(response) {
   if (!response.headers.has("Content-Security-Policy")) {
     response.headers.set("Content-Security-Policy", CSP);
   }
+  response.headers.set(
+    "Strict-Transport-Security",
+    "max-age=31536000; includeSubDomains",
+  );
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   response.headers.set("X-Frame-Options", "DENY");
@@ -66,9 +72,17 @@ function applySecurityHeaders(response) {
 
 /** @type {import('@sveltejs/kit').Handle} */
 export async function handle({ event, resolve }) {
+  const blocked = checkPerimeter(event, applySecurityHeaders);
+  if (blocked) return blocked;
+
   const response = await resolve(event);
 
   applySecurityHeaders(response);
+
+  const pathname = event.url.pathname;
+  if (pathname.startsWith("/api/") || pathname === "/version.json") {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
 
   return response;
 }

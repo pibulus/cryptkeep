@@ -1,3 +1,4 @@
+import { dev } from "$app/environment";
 import { error, json } from "@sveltejs/kit";
 import fs from "fs";
 import fsp from "fs/promises";
@@ -14,25 +15,99 @@ const TTL_MS = TTL_DAYS * 24 * 60 * 60 * 1000;
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// ── rate limiting (in-memory, resets on restart — enough for a personal Pi) ──
+// ── rate limiting (bounded in-memory Map — caps memory under IP floods) ──
 const RATE_WINDOW_MS = 60_000; // 1 minute window
 const RATE_MAX_UPLOADS = 10; // max uploads per IP per window
 const RATE_MAX_DOWNLOADS = 30; // max downloads per IP per window
-const rateBuckets = new Map(); // IP → { count, windowStart }
+const MAX_RATE_BUCKETS = 5000;
+const rateBuckets = new Map(); // scope:IP → { count, windowStart }
 
-function getClientIp(request) {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
-  return request.headers.get("x-real-ip") || "127.0.0.1";
+function normalizeOrigin(value) {
+  return typeof value === "string" ? value.trim().replace(/\/+$/, "") : "";
 }
 
-function checkRateLimit(request, maxRequests) {
-  const ip = getClientIp(request);
+function getAllowedOrigins(eventOrigin) {
+  const configured = (process.env.ALLOWED_ORIGINS || "")
+    .split(",")
+    .map((origin) => normalizeOrigin(origin))
+    .filter(Boolean);
+  if (configured.length > 0) return configured;
+  if (dev) return [];
+
+  const defaults = new Set(["https://cryptkeep.app"]);
+  const normalizedEventOrigin = normalizeOrigin(eventOrigin);
+  if (normalizedEventOrigin) defaults.add(normalizedEventOrigin);
+  return [...defaults];
+}
+
+function isOriginAllowed(request, eventOrigin) {
+  const allowedOrigins = getAllowedOrigins(eventOrigin);
+  if (!allowedOrigins.length) return true;
+
+  const origin = normalizeOrigin(request.headers.get("origin"));
+  if (origin) {
+    return allowedOrigins.includes(origin);
+  }
+
+  const fetchSite = request.headers.get("sec-fetch-site")?.trim().toLowerCase();
+  return fetchSite === "same-origin";
+}
+
+function getClientIp(event) {
+  const headers = event.request.headers;
+  const nfIp = headers.get("x-nf-client-connection-ip")?.trim();
+  if (nfIp) return nfIp;
+
+  const cfIp = headers.get("cf-connecting-ip")?.trim();
+  if (cfIp) return cfIp;
+
+  const realIp = headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+
+  const forwarded = headers.get("x-forwarded-for");
+  if (forwarded) {
+    // Prefer the rightmost proxy-written entry over spoofable leftmost entries.
+    const parts = forwarded
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1];
+  }
+
+  if (typeof event.getClientAddress === "function") {
+    try {
+      const addr = event.getClientAddress();
+      if (addr) return addr;
+    } catch {
+      // socket may already be closed
+    }
+  }
+
+  return "127.0.0.1";
+}
+
+function evictRateBuckets(now) {
+  if (rateBuckets.size < MAX_RATE_BUCKETS) return;
+  for (const [key, entry] of rateBuckets.entries()) {
+    if (now - entry.windowStart > RATE_WINDOW_MS) {
+      rateBuckets.delete(key);
+    }
+  }
+  while (rateBuckets.size >= MAX_RATE_BUCKETS) {
+    const oldestKey = rateBuckets.keys().next().value;
+    if (oldestKey === undefined) break;
+    rateBuckets.delete(oldestKey);
+  }
+}
+
+function checkRateLimit(event, maxRequests, scope) {
+  const key = `${scope}:${getClientIp(event)}`;
   const now = Date.now();
-  let bucket = rateBuckets.get(ip);
+  let bucket = rateBuckets.get(key);
   if (!bucket || now - bucket.windowStart > RATE_WINDOW_MS) {
+    evictRateBuckets(now);
     bucket = { count: 1, windowStart: now };
-    rateBuckets.set(ip, bucket);
+    rateBuckets.set(key, bucket);
     return true;
   }
   bucket.count++;
@@ -70,10 +145,15 @@ async function sweepExpired() {
   }
 }
 
-export async function POST({ request }) {
+export async function POST(event) {
+  const { request, url } = event;
   sweepExpired();
 
-  if (!checkRateLimit(request, RATE_MAX_UPLOADS)) {
+  if (!isOriginAllowed(request, url?.origin)) {
+    return error(403, "Request origin is not allowed");
+  }
+
+  if (!checkRateLimit(event, RATE_MAX_UPLOADS, "upload")) {
     return error(429, "Too many uploads — slow down");
   }
 
@@ -168,10 +248,11 @@ export async function POST({ request }) {
   }
 }
 
-export async function GET({ url, request }) {
+export async function GET(event) {
+  const { url } = event;
   sweepExpired();
 
-  if (!checkRateLimit(request, RATE_MAX_DOWNLOADS)) {
+  if (!checkRateLimit(event, RATE_MAX_DOWNLOADS, "download")) {
     return error(429, "Too many downloads — slow down");
   }
 
