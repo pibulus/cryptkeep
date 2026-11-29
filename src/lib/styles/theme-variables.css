@@ -63,13 +63,13 @@ html[data-theme="crypt"] {
 html[data-theme="cyberpunk"] {
   --ds-bg: #fff1f2;
   --ds-bg-2: #ffe4e6;
-  --ds-primary-color: #e11d48;
-  --ds-primary-color-rgb: 225, 29, 72;
-  --ds-accent-color: #f59e0b;
+  --ds-primary-color: #be2e52;
+  --ds-primary-color-rgb: 190, 46, 82;
+  --ds-accent-color: #d97706;
   --ds-footer-surface-rgb: 255, 246, 230;
-  --app-suffix-gradient: linear-gradient(to bottom right, #e11d48, #f59e0b);
+  --app-suffix-gradient: linear-gradient(to bottom right, #be2e52, #d97706);
   --footer-text-color: #7a4a52;
-  --footer-heart-color: #e11d48;
+  --footer-heart-color: #be2e52;
   --footer-dot-color: #d97706;
   --footer-border-color: #1e1714;
 }

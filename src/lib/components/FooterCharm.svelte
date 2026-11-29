@@ -105,7 +105,7 @@
     padding: 0 0.15rem;
     background: none;
     border: none;
-    outline: none;
+    border-radius: 6px;
     overflow: visible;
     cursor: pointer;
     line-height: 1;
@@ -113,9 +113,12 @@
     -webkit-tap-highlight-color: transparent;
     transition: transform 0.22s linear(0, 0.5 15%, 1.15 40%, 0.97 65%, 1);
   }
-  .footer-charm:focus,
-  .footer-charm:focus-visible {
+  .footer-charm:focus:not(:focus-visible) {
     outline: none;
+  }
+  .footer-charm:focus-visible {
+    outline: 2px solid var(--ds-primary-color, #7c3aed);
+    outline-offset: 3px;
   }
   .footer-charm:hover {
     transform: scale(1.25);

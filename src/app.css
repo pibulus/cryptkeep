@@ -19,6 +19,11 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+:focus-visible {
+  outline: 3px solid var(--ds-primary-color, #7c3aed);
+  outline-offset: 2px;
+}
+
 /* Reserve scrollbar space when modal opens */
 html:has(dialog[open]),
 body.modal-open {

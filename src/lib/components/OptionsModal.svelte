@@ -34,7 +34,7 @@
 
 <Modal {open} title="Options" surface="#fbf7ff" on:close>
   <div class="space-y-4">
-    <h3 class="text-2xl font-black text-black">Options</h3>
+    <h2 class="text-2xl font-black text-black">Options</h2>
 
     <!-- Passphrase complexity -->
     <div class="flex flex-col gap-2 rounded-xl border-2 border-black bg-white p-4">
@@ -55,8 +55,8 @@
               {#if opt.tag}
                 <span
                   class="ml-1 text-xs {opt.tag === 'Paranoid'
-                    ? 'text-red-600'
-                    : 'text-purple-600'}">({opt.tag})</span
+                    ? 'text-[#9b2c43]'
+                    : 'text-purple-700'}">({opt.tag})</span
                 >
               {/if}
             </span>

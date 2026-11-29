@@ -83,8 +83,9 @@
     class="overlay"
     class:closing
     role="presentation"
-    on:click={close}
-    on:keydown={() => {}}
+    on:click={(e) => {
+      if (e.target === e.currentTarget) close();
+    }}
   >
     <div
       bind:this={box}
@@ -95,7 +96,6 @@
       aria-label={title}
       tabindex="-1"
       style="--surface: {surface}"
-      on:click|stopPropagation
     >
       <button class="x" on:click={close} aria-label="Close">✕</button>
       <div class="body">
@@ -146,25 +146,25 @@
     justify-content: center;
     width: 2.75rem;
     height: 2.75rem;
-    border: 2px solid #000;
+    border: 2px solid #1e1714;
     border-radius: 999px;
-    background: #f87171;
+    background: #e89ca8;
     font-weight: 900;
-    color: #000;
+    color: #1e1714;
     line-height: 1;
     transition:
       background 0.15s ease,
       transform 0.15s ease;
   }
   .x:hover {
-    background: #ef4444;
+    background: #d47488;
     transform: scale(1.08);
   }
   .x:active {
     transform: scale(0.94);
   }
   .x:focus-visible {
-    outline: 3px solid #a855f7;
+    outline: 3px solid #7e22ce;
     outline-offset: 2px;
   }
   .body {

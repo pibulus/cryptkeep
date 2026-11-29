@@ -12,7 +12,7 @@
       >
         <DisplayMascot size="30px" character="gravestone" seed={28} />
       </div>
-      <h3 class="text-2xl font-black text-black">About cryptkeep</h3>
+      <h2 class="text-2xl font-black text-black">About cryptkeep</h2>
     </div>
 
     <div class="rounded-xl border-2 border-black bg-white p-4">
@@ -24,18 +24,18 @@
     </div>
 
     <div class="space-y-2">
-      <h4 class="text-sm font-black text-black">Why bother?</h4>
+      <h3 class="text-sm font-black text-black">Why bother?</h3>
       <ul class="space-y-1.5 text-xs font-bold text-gray-700">
         <li class="flex items-start gap-2">
-          <span class="text-purple-600">✦</span> Most hosts can read whatever you
+          <span class="text-purple-700" aria-hidden="true">✦</span> Most hosts can read whatever you
           upload. cryptkeep can't — the bytes are already encrypted.
         </li>
         <li class="flex items-start gap-2">
-          <span class="text-purple-600">✦</span> The key sits in the URL hash
+          <span class="text-purple-700" aria-hidden="true">✦</span> The key sits in the URL hash
           (<span class="font-mono">#</span>), which browsers never send to the server.
         </li>
         <li class="flex items-start gap-2">
-          <span class="text-purple-600">✦</span> Files self-destruct on a timer.
+          <span class="text-purple-700" aria-hidden="true">✦</span> Files self-destruct on a timer.
           Lose the link and it's gone — that's a feature.
         </li>
       </ul>
@@ -48,7 +48,7 @@
     </div>
 
     <div class="space-y-2">
-      <h4 class="text-sm font-black text-black">Fair questions</h4>
+      <h3 class="text-sm font-black text-black">Fair questions</h3>
 
       <details class="faq-item">
         <summary class="faq-q">Safer than Google Drive or Dropbox?</summary>

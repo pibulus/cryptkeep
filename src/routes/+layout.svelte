@@ -52,9 +52,9 @@
 </svg>
 
 {#if offline}
-  <div class="offline-banner">
-    You're offline. Encrypt/decrypt won't work, but your last receipt is still
-    here.
+  <div class="offline-banner" role="status" aria-live="polite">
+    Offline right now. New locks wait for a connection; the last receipt stays
+    readable.
   </div>
 {/if}
 

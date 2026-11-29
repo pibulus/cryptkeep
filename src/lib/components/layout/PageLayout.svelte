@@ -198,15 +198,21 @@
   }
 
   .skip-link {
-    position: absolute;
+    position: fixed;
     left: -9999px;
-    top: 0;
-    z-index: 50;
-    padding: 0.5rem 1rem;
-    background: #fff;
-    border-radius: 0 0 0.5rem 0;
+    top: 0.75rem;
+    z-index: 60;
+    padding: 0.6rem 1.1rem;
+    background: #1e1714;
+    color: #fffef7;
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-decoration: none;
+    border-radius: 0.65rem;
+    border: 2px solid #fffef7;
+    box-shadow: 3px 3px 0 0 #7e22ce;
   }
   .skip-link:focus {
-    left: 0;
+    left: 0.75rem;
   }
 </style>

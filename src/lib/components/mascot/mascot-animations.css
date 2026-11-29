@@ -36,18 +36,22 @@
   cursor: pointer;
   background: transparent;
   border: none;
-  outline: none;
   -webkit-tap-highlight-color: transparent;
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
-.mascot-container:focus,
-.mascot-container:active,
+.mascot-container:focus:not(:focus-visible),
+.mascot-container:active:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
 .mascot-container:focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
+  outline: 3px solid rgba(245, 158, 11, 0.95);
+  outline-offset: 0.5rem;
+  border-radius: 999px;
 }
 
 .mascot-non-clickable {

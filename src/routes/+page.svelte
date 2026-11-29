@@ -517,7 +517,7 @@
       />
 
       <div class="retrieval-card">
-        <div class="retrieval-icon">🔓</div>
+        <div class="retrieval-icon" aria-hidden="true">🔓</div>
         <p class="retrieval-hint">
           The key is in the link. Decryption happens here, in your browser.
           Nothing leaves.
@@ -593,9 +593,9 @@
         </div>
 
         <div class="mt-4">
-          <span class="receipt-label">Vault Link</span>
+          <label for="vault-link-input" class="receipt-label">Vault Link</label>
           <div class="flex gap-2 mt-1">
-            <input type="text" readonly value={secureLink} class="link-input" />
+            <input id="vault-link-input" type="text" readonly value={secureLink} class="link-input" />
             <button class="copy-btn" on:click={copyToClipboard}>
               {copied ? "Copied!" : "Copy"}
             </button>
@@ -656,13 +656,13 @@
               the server.
             </p>
           {:else if verified}
-            <div class="verify-pass">
-              ✓ Verified — {verifiedByteCount.toLocaleString()} of {verifiedTotalBytes.toLocaleString()}
+            <div class="verify-pass" role="status" aria-live="polite">
+              <span aria-hidden="true">✓</span> Verified — {verifiedByteCount.toLocaleString()} of {verifiedTotalBytes.toLocaleString()}
               bytes matched perfectly
             </div>
           {:else}
-            <div class="verify-fail">
-              ✗ Verification failed — the decrypted data didn't match. Your
+            <div class="verify-fail" role="alert" aria-live="polite">
+              <span aria-hidden="true">✗</span> Verification failed — the decrypted data didn't match. The
               passphrase may have changed or the file was corrupted.
             </div>
           {/if}
@@ -712,7 +712,11 @@
         </p>
 
         <button class="ceremony-copy-btn" on:click={copyKey}>
-          {copied ? "✓ Copied!" : "📋 Copy to Clipboard"}
+          {#if copied}
+            <span aria-hidden="true">✓</span> Copied
+          {:else}
+            <span aria-hidden="true">📋</span> Copy to Clipboard
+          {/if}
         </button>
 
         <button
@@ -720,7 +724,11 @@
           disabled={!copied}
           on:click={confirmKey}
         >
-          {copied ? "✅ Got it. Show me the link." : "Copy the key above first"}
+          {#if copied}
+            <span aria-hidden="true">✅</span> Got it. Show the link.
+          {:else}
+            Copy the key above first
+          {/if}
         </button>
       </div>
 
@@ -730,8 +738,8 @@
     {:else if flowPhase}
       <AnimatedTitle title="securing…" subtitle="{fileName} · {fileSizeFmt}" />
 
-      <div class="progress-card">
-        <div class="progress-header">⚰️ locking up {fileName}</div>
+      <div class="progress-card" role="status" aria-live="polite">
+        <div class="progress-header"><span aria-hidden="true">⚰️</span> locking up {fileName}</div>
 
         <div class="steps-list">
           {#each STEPS as step, i}
@@ -843,8 +851,9 @@
 
     {#if error}
       <p
-        class="mt-4 rounded-xl bg-red-50 px-4 py-2 text-sm font-semibold text-red-600 border-2 border-red-500"
+        class="mt-4 rounded-xl bg-[#fdf1f3] px-4 py-2 text-sm font-semibold text-[#9b2c43] border-2 border-[#c4607a]"
         role="alert"
+        aria-live="polite"
       >
         {error}
       </p>
@@ -990,14 +999,14 @@
   .dl-btn {
     width: 100%;
     border-radius: 16px;
-    border: 4px solid #000;
-    background: #a855f7;
+    border: 4px solid #1e1714;
+    background: #7e22ce;
     padding: 0.85rem 1.5rem;
     font-size: 1.15rem;
     font-weight: 900;
-    color: #fff;
-    text-shadow: 1px 1px 0px #000;
-    box-shadow: 4px 4px 0px 0px #000;
+    color: #fffef7;
+    text-shadow: 1px 1px 0px #1e1714;
+    box-shadow: 4px 4px 0px 0px #1e1714;
     transition:
       transform 0.1s ease,
       box-shadow 0.1s ease;
@@ -1180,7 +1189,7 @@
   .ceremony-warning {
     font-size: 0.75rem;
     font-weight: 600;
-    color: #b91c1c;
+    color: #9b2c43;
     text-align: center;
     line-height: 1.5;
     max-width: 28ch;
@@ -1210,14 +1219,14 @@
   .ceremony-confirm-btn {
     width: 100%;
     border-radius: 14px;
-    border: 3px solid #000;
-    background: #a855f7;
+    border: 3px solid #1e1714;
+    background: #7e22ce;
     padding: 0.7rem 1rem;
     font-size: 0.85rem;
     font-weight: 800;
-    color: #fff;
-    text-shadow: 1px 1px 0px #000;
-    box-shadow: 3px 3px 0px 0px #000;
+    color: #fffef7;
+    text-shadow: 1px 1px 0px #1e1714;
+    box-shadow: 3px 3px 0px 0px #1e1714;
     transition:
       transform 0.1s ease,
       box-shadow 0.1s ease,
@@ -1400,7 +1409,7 @@
   .warning-text {
     font-size: 0.65rem;
     font-weight: 700;
-    color: #b91c1c;
+    color: #9b2c43;
     margin-top: 0.6rem;
     line-height: 1.4;
   }
@@ -1437,11 +1446,14 @@
     transition: all 0.2s ease;
   }
 
-  .keyfile-btn:hover,
-  .keyfile-btn:focus-visible {
+  .keyfile-btn:hover {
     transform: translateY(-1px);
     filter: saturate(1.08) brightness(1.06);
-    outline: none;
+  }
+
+  .keyfile-btn:focus-visible {
+    outline: 3px solid #1e1714;
+    outline-offset: 2px;
   }
 
   .keyfile-hint {
@@ -1461,11 +1473,16 @@
     transition: all 0.2s ease;
   }
 
-  .qr-save:hover,
+  .qr-save:hover {
+    background: rgba(147, 51, 234, 0.1);
+    color: rgba(50, 40, 70, 0.95);
+  }
+
   .qr-save:focus-visible {
     background: rgba(147, 51, 234, 0.1);
     color: rgba(50, 40, 70, 0.95);
-    outline: none;
+    outline: 3px solid #7e22ce;
+    outline-offset: 2px;
   }
 
   .qr-label {
@@ -1593,12 +1610,12 @@
   .verify-fail {
     width: 100%;
     border-radius: 12px;
-    border: 3px solid #dc2626;
-    background: #fef2f2;
+    border: 3px solid #b84a5e;
+    background: #fdf1f3;
     padding: 0.65rem 1rem;
     font-size: 0.75rem;
     font-weight: 700;
-    color: #b91c1c;
+    color: #9b2c43;
     text-align: center;
     line-height: 1.4;
   }
@@ -1621,13 +1638,13 @@
   .copy-btn {
     flex-shrink: 0;
     border-radius: 10px;
-    border: 2px solid #000;
-    background: #f43f5e;
+    border: 2px solid #1e1714;
+    background: #9f3353;
     padding: 0.5rem 1.1rem;
     font-size: 0.8rem;
     font-weight: 800;
-    color: #fff;
-    box-shadow: 2px 2px 0px 0px #000;
+    color: #fffef7;
+    box-shadow: 2px 2px 0px 0px #1e1714;
     transition:
       transform 0.1s ease,
       box-shadow 0.1s ease;

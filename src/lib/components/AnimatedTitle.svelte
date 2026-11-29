@@ -23,7 +23,7 @@
         <span
           class="stagger-letter"
           style={`--letter-delay:${getLetterDelay(index)}`}
-          aria-hidden="true">{character}</span
+          aria-hidden="true">{character === " " ? "\u00A0" : character}</span
         >
       {/each}
     </span>
@@ -32,6 +32,7 @@
       <span
         class="app-suffix-container stagger-letter relative"
         style={`--letter-delay:${getLetterDelay(titleCharacters.length)}`}
+        aria-hidden="true"
       >
         <span class="suffix-wrapper">
           <AppSuffix
